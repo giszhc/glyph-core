@@ -49,7 +49,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       set(state => ({ entries: [...state.entries, ...fresh] }));
       const skipped = found.length - fresh.length;
       if (fresh.length === 0 && found.length === 0) {
-        useUiStore.getState().toast("未发现可处理的 JPG/PNG 图片", "error");
+        useUiStore.getState().toast("未发现可处理的 TTF/OTF/WOFF/WOFF2 字体", "error");
       } else if (skipped > 0) {
         useUiStore
           .getState()

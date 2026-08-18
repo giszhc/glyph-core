@@ -28,17 +28,11 @@ const api: AppApi = {
   pickOutputDirectory: () => ipcRenderer.invoke(IPC.dialogPickOutputDir),
 
   scan: (request: ScanRequest) => ipcRenderer.invoke(IPC.fsScan, request),
-  thumbnail: (path: string) => ipcRenderer.invoke(IPC.fsThumbnail, path),
-  imageInfo: (path: string) => ipcRenderer.invoke(IPC.fsImageInfo, path),
+  readTextFile: (path: string) => ipcRenderer.invoke(IPC.fsReadTextFile, path),
   openInExplorer: (path: string) => ipcRenderer.invoke(IPC.fsOpenInExplorer, path),
 
   startTask: (request: TaskStartRequest) => ipcRenderer.invoke(IPC.taskStart, request),
   cancelTask: (taskId: string) => ipcRenderer.invoke(IPC.taskCancel, taskId),
-
-  vipsDetect: () => ipcRenderer.invoke(IPC.vipsDetect),
-  vipsInstall: () => ipcRenderer.invoke(IPC.vipsInstall),
-  vipsCancelInstall: () => ipcRenderer.invoke(IPC.vipsCancelInstall),
-  vipsClearCache: () => ipcRenderer.invoke(IPC.vipsClearCache),
 
   getSettings: () => ipcRenderer.invoke(IPC.settingsGet),
   setSettings: (patch: Partial<Settings>) => ipcRenderer.invoke(IPC.settingsSet, patch),
@@ -66,8 +60,6 @@ const api: AppApi = {
   onTaskProgress: cb => subscribe(IPC_EVENTS.taskProgress, cb),
   onTaskItemDone: cb => subscribe(IPC_EVENTS.taskItemDone, cb),
   onTaskFinished: cb => subscribe(IPC_EVENTS.taskFinished, cb),
-  onInstallProgress: cb => subscribe(IPC_EVENTS.installProgress, cb),
-  onInstallError: cb => subscribe(IPC_EVENTS.installError, cb),
   onSystemTheme: cb => subscribe(IPC_EVENTS.systemTheme, cb),
   onMaximizeChange: cb => subscribe(IPC_EVENTS.maximizeChange, cb),
   onFilesDropped: cb => subscribe(IPC_EVENTS.filesDropped, cb),

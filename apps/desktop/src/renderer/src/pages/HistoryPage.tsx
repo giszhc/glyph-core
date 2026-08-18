@@ -1,6 +1,6 @@
 /**
- * 历史优化记录页：累计统计 + 每次优化任务的时间 / 数量 / 体积变化 / 节省比例。
- * 数据来自主进程 history.json（optimization_history）。
+ * 历史转换记录页：累计统计 + 每次子集化任务的时间 / 数量 / 体积变化 / 节省比例。
+ * 数据来自主进程 history.json。
  */
 import { useEffect, useState } from "react";
 import {
@@ -8,9 +8,9 @@ import {
   Clock,
   FolderOpen,
   History,
-  ImageDown,
   Images,
-  Trash2
+  Trash2,
+  Type
 } from "lucide-react";
 import type { HistoryRecord } from "../../../shared/ipc-types";
 import { useHistoryStore } from "../stores/historyStore";
@@ -65,7 +65,8 @@ export function HistoryPage(): React.JSX.Element {
             {record.taskName}
           </div>
           <div className="history-time">
-            <Clock size={12} /> {formatTime(record.createTime)} · {record.fileCount} 张 ·{" "}
+            <Clock size={12} /> {formatTime(record.createTime)} · {record.fileCount} 个字体
+            {record.charCount ? ` · ${record.charCount} 字符` : ""} ·{" "}
             {formatDuration(record.durationMs)}
           </div>
         </div>
@@ -92,8 +93,8 @@ export function HistoryPage(): React.JSX.Element {
     <div className="page">
       <div className="history-page">
         <header className="settings-header history-header">
-          <h1>历史优化记录</h1>
-          <p className="subtitle">回顾每次优化的收益，掌握图片资产的变化</p>
+          <h1>历史转换记录</h1>
+          <p className="subtitle">回顾每次子集化的收益，掌握字体资产的变化</p>
           {records.length > 0 && (
             <button
               type="button"
@@ -113,19 +114,19 @@ export function HistoryPage(): React.JSX.Element {
             <div className="history-stat-icon history-stat-icon--blue">
               <History size={18} />
             </div>
-            <div className="k">优化次数</div>
+            <div className="k">转换次数</div>
             <div className="v">{records.length}</div>
           </div>
           <div className="history-stat">
             <div className="history-stat-icon history-stat-icon--green">
               <Images size={18} />
             </div>
-            <div className="k">累计优化图片</div>
+            <div className="k">累计转换字体</div>
             <div className="v">{totalCount}</div>
           </div>
           <div className="history-stat">
             <div className="history-stat-icon history-stat-icon--purple">
-              <ImageDown size={18} />
+              <Type size={18} />
             </div>
             <div className="k">累计节省空间</div>
             <div className="v">{formatBytes(totalSaved)}</div>
@@ -138,8 +139,8 @@ export function HistoryPage(): React.JSX.Element {
             <div className="history-empty-icon">
               <History size={32} />
             </div>
-            <h3>还没有优化记录</h3>
-            <p>完成一次图片优化后，结果会展示在这里</p>
+            <h3>还没有转换记录</h3>
+            <p>完成一次字体子集化后，结果会展示在这里</p>
           </div>
         ) : (
           <div className="history-list">{records.map(renderRecord)}</div>

@@ -1,9 +1,8 @@
 /**
- * e2e 公共工具：启动 Electron 应用、准备测试图片。
+ * e2e 公共工具：启动 Electron 应用、准备测试字体。
  */
 import { _electron as electron, type ElectronApplication, type Page } from "@playwright/test";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, existsSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, copyFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -17,7 +16,7 @@ export interface LaunchOptions {
 export async function launchApp(
   options: LaunchOptions = {}
 ): Promise<{ app: ElectronApplication; page: Page; userDataDir: string }> {
-  const userDataDir = mkdtempSync(join(tmpdir(), "vips-desktop-e2e-"));
+  const userDataDir = mkdtempSync(join(tmpdir(), "glyphcore-e2e-"));
   const args = [
     join(APP_ROOT, "out", "main", "index.js"),
     `--user-data-dir=${userDataDir}`,
@@ -33,46 +32,34 @@ export async function launchApp(
   return { app, page, userDataDir };
 }
 
+/** 系统字体候选（优先单文件 ttf；ttc 集合不支持子集化） */
+const SYSTEM_FONTS = [
+  "C:\\Windows\\Fonts\\simhei.ttf",
+  "C:\\Windows\\Fonts\\arial.ttf",
+  "C:\\Windows\\Fonts\\segoeui.ttf",
+  "C:\\Windows\\Fonts\\arialbd.ttf"
+];
+
 /**
- * 生成测试图片目录（含中文/空格路径、子目录）。
- * 依赖 vips CLI（M1 已缓存于 %LOCALAPPDATA%），失败则退回复制项目内测试资产。
+ * 生成测试字体目录（含中文/空格路径、子目录）。
+ * 从系统字体目录复制 ttf 文件（本机必有 arial.ttf）。
  */
-export function makeTestImages(): string {
-  const root = mkdtempSync(join(tmpdir(), "vips-e2e-图片 集-"));
+export function makeTestFonts(): string {
+  const root = mkdtempSync(join(tmpdir(), "glyph-e2e-字体 集-"));
   const sub = join(root, "子目录 A");
+  const { mkdirSync } = require("node:fs") as typeof import("node:fs");
   mkdirSync(sub, { recursive: true });
 
-  const fixtures = join(APP_ROOT, "e2e", "fixtures");
-  if (existsSync(fixtures)) {
-    let i = 0;
-    for (const f of readdirSync(fixtures)) {
-      const target = i % 2 === 0 ? root : sub;
-      copyFileSync(join(fixtures, f), join(target, f));
-      i += 1;
-    }
-    return root;
+  const fonts = SYSTEM_FONTS.filter(f => existsSync(f));
+  if (fonts.length === 0) {
+    throw new Error("未找到可用的系统字体（ttf）");
   }
-
-  // 兜底：用 PowerShell + .NET 画两张 PNG（无需外部依赖）
-  const script = `
-Add-Type -AssemblyName System.Drawing
-function New-Img([string]$Path, [int]$W, [int]$H) {
-  $bmp = New-Object System.Drawing.Bitmap($W, $H)
-  $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.Clear([System.Drawing.Color]::CornflowerBlue)
-  $g.FillEllipse([System.Drawing.Brushes]::Orange, 10, 10, $W - 20, $H - 20)
-  $g.Dispose()
-  $bmp.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
-  $bmp.Dispose()
-}
-New-Img "${root.replaceAll("\\", "\\\\")}\\\\测试 大图.png" 1600 1200
-New-Img "${sub.replaceAll("\\", "\\\\")}\\\\小图.png" 320 240
-`;
-  const r = spawnSync("powershell", ["-NoProfile", "-Command", script], {
-    encoding: "utf8"
-  });
-  if (r.status !== 0) {
-    throw new Error(`生成测试图片失败: ${r.stderr}`);
+  // 至少 2 个文件：一个在根目录、一个在子目录
+  copyFileSync(fonts[0], join(root, "测试 字体 A.ttf"));
+  if (fonts.length > 1) {
+    copyFileSync(fonts[1], join(sub, "字体 B.ttf"));
+  } else {
+    copyFileSync(fonts[0], join(sub, "字体 B.ttf"));
   }
   return root;
 }

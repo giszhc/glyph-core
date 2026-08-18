@@ -1,8 +1,8 @@
 /**
- * UI store：页面切换、Toast、vips 安装弹窗状态。
+ * UI store：页面切换、Toast、更新弹窗状态。
  */
 import { create } from "zustand";
-import type { InstallProgress, UpdateStatusEvent } from "../../../shared/ipc-types";
+import type { UpdateStatusEvent } from "../../../shared/ipc-types";
 
 export type Page = "main" | "history" | "settings" | "about";
 export type ToastKind = "info" | "success" | "error";
@@ -13,19 +13,12 @@ export interface ToastItem {
   text: string;
 }
 
-export type VipsModalPhase = "hidden" | "confirm" | "installing" | "error";
-
 /** 更新弹窗状态：hidden=关闭；update=有更新待确认；installing=下载安装中 */
 export type UpdateModalPhase = "hidden" | "update" | "installing" | "error";
 
 interface UiState {
   page: Page;
   toasts: ToastItem[];
-  vipsModal: VipsModalPhase;
-  installProgress: InstallProgress | null;
-  installError: string | null;
-  /** 安装成功后需要自动重试的动作（例如重新开始压缩） */
-  afterInstall: (() => void) | null;
 
   /** 更新相关 */
   updateModal: UpdateModalPhase;
@@ -37,11 +30,6 @@ interface UiState {
   setPage(page: Page): void;
   toast(text: string, kind?: ToastKind): void;
   dismissToast(id: number): void;
-  openVipsModal(afterInstall: (() => void) | null): void;
-  setVipsModal(phase: VipsModalPhase): void;
-  setInstallProgress(progress: InstallProgress): void;
-  setInstallError(message: string): void;
-  closeVipsModal(): void;
   /**
    * 执行一次检查更新（「关于」页按钮与托盘菜单共用入口）。
    * 提示与「关于」页一致：开始 toast「正在检查更新…」；无更新 toast「已是最新」；
@@ -59,10 +47,6 @@ let toastSeq = 0;
 export const useUiStore = create<UiState>((set, get) => ({
   page: "main",
   toasts: [],
-  vipsModal: "hidden",
-  installProgress: null,
-  installError: null,
-  afterInstall: null,
 
   updateModal: "hidden",
   updateEvent: null,
@@ -81,36 +65,6 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   dismissToast(id) {
     set(state => ({ toasts: state.toasts.filter(t => t.id !== id) }));
-  },
-
-  openVipsModal(afterInstall) {
-    set({
-      vipsModal: "confirm",
-      installProgress: null,
-      installError: null,
-      afterInstall
-    });
-  },
-
-  setVipsModal(phase) {
-    set({ vipsModal: phase });
-  },
-
-  setInstallProgress(installProgress) {
-    set({ installProgress, vipsModal: "installing" });
-  },
-
-  setInstallError(message) {
-    set({ installError: message, vipsModal: "error" });
-  },
-
-  closeVipsModal() {
-    set({
-      vipsModal: "hidden",
-      installProgress: null,
-      installError: null,
-      afterInstall: null
-    });
   },
 
   async runUpdateCheck() {

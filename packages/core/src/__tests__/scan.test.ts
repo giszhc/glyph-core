@@ -2,87 +2,67 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { isSupportedImage, scanPathsAsync, walkSync } from "../scan.js";
+import { isSupportedFont, scanPathsAsync } from "../scan.js";
 
 let root: string;
 
 beforeAll(async () => {
-  root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "vt-scan-"));
+  root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "glyph-scan-"));
   const sub = path.join(root, "子 目录");
   await fs.promises.mkdir(sub, { recursive: true });
-  // 有效 PNG 头（宽 2 高 3）
-  const png = Buffer.alloc(33);
-  png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
-  png.write("IHDR", 12, "ascii");
-  png.writeUInt32BE(2, 16);
-  png.writeUInt32BE(3, 20);
-  await fs.promises.writeFile(path.join(root, "图 1.png"), png);
-  await fs.promises.writeFile(path.join(root, "b.JPG"), Buffer.from([0xff, 0xd8]));
+  // 占位字体内容（仅测扫描，不解析内容）
+  await fs.promises.writeFile(path.join(root, "方正黑体.ttf"), Buffer.from("font"));
+  await fs.promises.writeFile(path.join(root, "b.OTF"), Buffer.from("font"));
   await fs.promises.writeFile(path.join(root, "note.txt"), "text");
-  await fs.promises.writeFile(path.join(sub, "nested.jpeg"), Buffer.from([0xff, 0xd8]));
+  await fs.promises.writeFile(path.join(sub, "nested.woff2"), Buffer.from("font"));
 });
 
 afterAll(async () => {
   await fs.promises.rm(root, { recursive: true, force: true });
 });
 
-describe("isSupportedImage", () => {
-  it("大小写不敏感识别 jpg/jpeg/png", () => {
-    expect(isSupportedImage("a.JPG")).toBe(true);
-    expect(isSupportedImage("a.jpeg")).toBe(true);
-    expect(isSupportedImage("a.PNG")).toBe(true);
-    expect(isSupportedImage("a.webp")).toBe(true);
-    expect(isSupportedImage("a.GIF")).toBe(true);
-    expect(isSupportedImage("a.tiff")).toBe(true);
-    expect(isSupportedImage("a.bmp")).toBe(true);
-    expect(isSupportedImage("a.txt")).toBe(false);
-    expect(isSupportedImage("a.avif")).toBe(false);
+describe("isSupportedFont", () => {
+  it("大小写不敏感识别 ttf/otf/woff/woff2", () => {
+    expect(isSupportedFont("a.ttf")).toBe(true);
+    expect(isSupportedFont("a.TTF")).toBe(true);
+    expect(isSupportedFont("a.otf")).toBe(true);
+    expect(isSupportedFont("a.woff")).toBe(true);
+    expect(isSupportedFont("a.woff2")).toBe(true);
   });
 
-  it("未验证的格式被过滤（heic/heif 不承诺支持）", () => {
-    expect(isSupportedImage("a.heic")).toBe(false);
-    expect(isSupportedImage("a.heif")).toBe(false);
-  });
-
-  it("svg 已支持（vips librsvg 可读，输出矢量透传）", () => {
-    expect(isSupportedImage("a.svg")).toBe(true);
+  it("非字体格式被过滤", () => {
+    expect(isSupportedFont("a.txt")).toBe(false);
+    expect(isSupportedFont("a.png")).toBe(false);
+    expect(isSupportedFont("a.jpg")).toBe(false);
   });
 });
 
 describe("scanPathsAsync", () => {
-  it("目录非递归：只扫顶层图片", async () => {
+  it("目录非递归：只扫顶层字体", async () => {
     const entries = await scanPathsAsync([root], { recursive: false });
     const names = entries.map(e => e.fileName).sort();
-    expect(names).toEqual(["b.JPG", "图 1.png"]);
+    expect(names).toEqual(["b.OTF", "方正黑体.ttf"]);
   });
 
   it("目录递归：包含子目录，rootDir 为拖入目录", async () => {
     const entries = await scanPathsAsync([root], { recursive: true });
     expect(entries).toHaveLength(3);
     expect(entries.every(e => e.rootDir === root)).toBe(true);
-    expect(entries.some(e => e.fileName === "nested.jpeg")).toBe(true);
-  });
-
-  it("解析 PNG 宽高", async () => {
-    const entries = await scanPathsAsync([path.join(root, "图 1.png")], {
-      recursive: false
-    });
-    expect(entries[0].width).toBe(2);
-    expect(entries[0].height).toBe(3);
+    expect(entries.some(e => e.fileName === "nested.woff2")).toBe(true);
   });
 
   it("文件 + 所在目录同时传入时去重", async () => {
     const entries = await scanPathsAsync(
-      [path.join(root, "图 1.png"), root],
+      [path.join(root, "方正黑体.ttf"), root],
       { recursive: false }
     );
-    const count = entries.filter(e => e.fileName === "图 1.png").length;
+    const count = entries.filter(e => e.fileName === "方正黑体.ttf").length;
     expect(count).toBe(1);
   });
 
-  it("不存在的路径与非图片文件被跳过", async () => {
+  it("不存在的路径与非字体文件被跳过", async () => {
     const entries = await scanPathsAsync(
-      [path.join(root, "不存在.png"), path.join(root, "note.txt")],
+      [path.join(root, "不存在.ttf"), path.join(root, "note.txt")],
       { recursive: false }
     );
     expect(entries).toHaveLength(0);
@@ -95,17 +75,5 @@ describe("scanPathsAsync", () => {
       signal: controller.signal
     });
     expect(entries).toHaveLength(0);
-  });
-});
-
-describe("walkSync（CLI 行为）", () => {
-  it("非递归只返回顶层全部文件", () => {
-    const files = walkSync(root, false).map(f => path.basename(f)).sort();
-    expect(files).toEqual(["b.JPG", "note.txt", "图 1.png"]);
-  });
-
-  it("递归返回全部文件（含子目录）", () => {
-    const files = walkSync(root, true).map(f => path.basename(f)).sort();
-    expect(files).toEqual(["b.JPG", "nested.jpeg", "note.txt", "图 1.png"]);
   });
 });

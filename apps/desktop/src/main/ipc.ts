@@ -1,17 +1,16 @@
 /**
  * IPC 注册：所有 handler 先经 validate 校验，再调 service。
  */
+import fs from "node:fs";
 import { BrowserWindow, app, ipcMain, nativeTheme, shell } from "electron";
-import { ConfigError } from "@giszhc/vips-thumbnail-core";
+import { ConfigError } from "@giszhc/glyphcore";
 import { IPC, IPC_EVENTS } from "../shared/ipc-types";
 import type { DialogService } from "./services/dialogService";
 import type { FeedbackService } from "./services/feedbackService";
 import type { HistoryService } from "./services/historyService";
 import type { ProcessService } from "./services/processService";
 import type { SettingsService } from "./services/settingsService";
-import type { ThumbnailService } from "./services/thumbnailService";
 import type { UpdateService } from "./services/updateService";
-import type { VipsService } from "./services/vipsService";
 import { logCrash } from "./crash-logger";
 import {
   assertAbsolutePath,
@@ -24,15 +23,16 @@ import {
 } from "./validate";
 
 export interface Services {
-  vips: VipsService;
   process: ProcessService;
-  thumbnail: ThumbnailService;
   dialog: DialogService;
   settings: SettingsService;
   history: HistoryService;
   update: UpdateService;
   feedback: FeedbackService;
 }
+
+/** 文本文件读取大小上限（导入字符集 .txt 用，防超大文件拖垮内存） */
+const MAX_TEXT_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 export function sendToAll(channel: string, payload: unknown): void {
   for (const window of BrowserWindow.getAllWindows()) {
@@ -61,13 +61,17 @@ export function registerIpc(services: Services): void {
   ipcMain.handle(IPC.fsScan, (_event, raw) =>
     services.process.scan(validateScanRequest(raw))
   );
-  ipcMain.handle(IPC.fsThumbnail, async (_event, raw) => {
+  // 读取文本文件内容（导入字符集 .txt）；UTF-8、5MB 上限
+  ipcMain.handle(IPC.fsReadTextFile, async (_event, raw) => {
     const filePath = assertAbsolutePath(raw, "文件路径");
-    return { dataUrl: await services.thumbnail.get(filePath) };
+    const stat = await fs.promises.stat(filePath).catch(() => null);
+    if (!stat || !stat.isFile()) throw new ConfigError("文件不存在或不可读取");
+    if (stat.size > MAX_TEXT_FILE_SIZE) {
+      throw new ConfigError("文件过大（超过 5MB），请直接粘贴字符集文本");
+    }
+    const content = await fs.promises.readFile(filePath, "utf8");
+    return { content };
   });
-  ipcMain.handle(IPC.fsImageInfo, (_event, raw) =>
-    services.process.imageInfo(assertAbsolutePath(raw, "文件路径"))
-  );
   ipcMain.handle(IPC.fsOpenInExplorer, (_event, raw) =>
     services.dialog.openInExplorer(assertAbsolutePath(raw, "路径"))
   );
@@ -80,16 +84,6 @@ export function registerIpc(services: Services): void {
     services.process.cancel(validateTaskId(raw));
   });
 
-  // ---- libvips ----
-  ipcMain.handle(IPC.vipsDetect, () => services.vips.detect());
-  ipcMain.handle(IPC.vipsInstall, () => services.vips.install());
-  ipcMain.handle(IPC.vipsCancelInstall, () => {
-    services.vips.cancelInstall();
-  });
-  ipcMain.handle(IPC.vipsClearCache, () => {
-    services.vips.clearCache();
-  });
-
   // ---- 设置 ----
   ipcMain.handle(IPC.settingsGet, () => services.settings.get());
   ipcMain.handle(IPC.settingsSet, (_event, raw) =>
@@ -97,7 +91,7 @@ export function registerIpc(services: Services): void {
   );
   ipcMain.handle(IPC.settingsReset, () => services.settings.reset());
 
-  // ---- 历史优化记录 ----
+  // ---- 历史转换记录 ----
   ipcMain.handle(IPC.historyGet, () => services.history.get());
   ipcMain.handle(IPC.historyClear, () => services.history.clear());
 

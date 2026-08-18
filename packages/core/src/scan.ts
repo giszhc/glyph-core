@@ -1,10 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { SUPPORTED_EXTS } from "./constants.js";
-import { readImageInfoFromFile } from "./image-info.js";
 import type { FileEntry, ScanOptions, SupportedExt } from "./types.js";
 
-export function isSupportedImage(filePath: string): boolean {
+export function isSupportedFont(filePath: string): boolean {
   return SUPPORTED_EXTS.includes(
     path.extname(filePath).toLowerCase() as SupportedExt
   );
@@ -23,14 +22,11 @@ export interface ScanCallbacks {
 async function toFileEntry(
   absolutePath: string,
   rootDir: string,
-  skipImageInfo: boolean,
   fromDir: boolean
 ): Promise<FileEntry | null> {
   try {
     const stat = await fs.promises.stat(absolutePath);
     if (!stat.isFile()) return null;
-    // 大批量场景下逐个读取图片头很慢；skipImageInfo 时不解析宽高
-    const info = skipImageInfo ? null : await readImageInfoFromFile(absolutePath);
     const ext = path.extname(absolutePath).toLowerCase() as SupportedExt;
     return {
       absolutePath,
@@ -38,8 +34,6 @@ async function toFileEntry(
       baseName: path.basename(absolutePath, path.extname(absolutePath)),
       ext,
       size: stat.size,
-      width: info?.width ?? 0,
-      height: info?.height ?? 0,
       mtimeMs: stat.mtimeMs,
       rootDir,
       fromDir
@@ -55,8 +49,7 @@ async function walkDirectory(
   rootDir: string,
   entries: FileEntry[],
   callbacks: ScanCallbacks,
-  counter: { scanned: number },
-  skipImageInfo: boolean
+  counter: { scanned: number }
 ): Promise<void> {
   if (callbacks.signal?.aborted) return;
 
@@ -78,12 +71,11 @@ async function walkDirectory(
           rootDir,
           entries,
           callbacks,
-          counter,
-          skipImageInfo
+          counter
         );
       }
-    } else if (dirent.isFile() && isSupportedImage(fullPath)) {
-      const entry = await toFileEntry(fullPath, rootDir, skipImageInfo, true);
+    } else if (dirent.isFile() && isSupportedFont(fullPath)) {
+      const entry = await toFileEntry(fullPath, rootDir, true);
       if (entry) {
         entries.push(entry);
         counter.scanned += 1;
@@ -95,7 +87,7 @@ async function walkDirectory(
 
 /**
  * 扫描输入路径（文件或目录）生成 FileEntry 列表。
- * - 文件：仅保留支持格式；rootDir 为其所在目录。
+ * - 文件：仅保留支持格式（ttf/otf/woff/woff2）；rootDir 为其所在目录。
  * - 目录：按 recursive 决定是否递归；rootDir 为该目录（用于 preserve 模式相对路径）。
  * - 同一 absolutePath 去重。
  */
@@ -117,13 +109,8 @@ export async function scanPathsAsync(
     }
 
     if (stat.isFile()) {
-      if (!isSupportedImage(input)) continue;
-      const entry = await toFileEntry(
-        input,
-        path.dirname(input),
-        options.skipImageInfo ?? false,
-        false
-      );
+      if (!isSupportedFont(input)) continue;
+      const entry = await toFileEntry(input, path.dirname(input), false);
       if (entry) {
         entries.push(entry);
         counter.scanned += 1;
@@ -136,8 +123,7 @@ export async function scanPathsAsync(
         input,
         entries,
         callbacks,
-        counter,
-        options.skipImageInfo ?? false
+        counter
       );
     }
   }
@@ -150,19 +136,4 @@ export async function scanPathsAsync(
     seen.add(key);
     return true;
   });
-}
-
-/** CLI 用的同步 walk（与现有 CLI 行为一致：返回全部文件，由调用方过滤） */
-export function walkSync(directory: string, recursive: boolean): string[] {
-  let list: string[] = [];
-  for (const file of fs.readdirSync(directory)) {
-    const filePath = path.join(directory, file);
-    const stat = fs.statSync(filePath);
-    if (stat.isDirectory() && recursive) {
-      list = list.concat(walkSync(filePath, recursive));
-    } else if (stat.isFile()) {
-      list.push(filePath);
-    }
-  }
-  return list;
 }

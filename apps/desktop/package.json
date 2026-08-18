@@ -1,8 +1,8 @@
 {
-  "name": "vips-thumbnail-desktop",
-  "version": "1.2.4",
+  "name": "glyphcore-desktop",
+  "version": "1.0.0",
   "private": true,
-  "description": "瞬图优化桌面端",
+  "description": "字域引擎桌面端（GlyphCore）",
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -18,7 +18,7 @@
     "build:icon": "node scripts/make-icon.mjs"
   },
   "devDependencies": {
-    "@giszhc/vips-thumbnail-core": "workspace:*",
+    "@giszhc/glyphcore": "workspace:*",
     "@playwright/test": "1.62.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tanstack/react-virtual": "3.14.8",
@@ -45,6 +45,7 @@
   },
   "dependencies": {
     "marked": "^18.0.9",
-    "nodemailer": "^9.0.3"
+    "nodemailer": "^9.0.3",
+    "subset-font": "^2.5.0"
   }
 }

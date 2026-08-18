@@ -9,7 +9,6 @@ import { ResultPanel } from "./components/ResultPanel";
 import { Titlebar } from "./components/Titlebar";
 import { Toasts } from "./components/Toasts";
 import { UpdateModal } from "./components/UpdateModal";
-import { VipsInstallModal } from "./components/VipsInstallModal";
 import { AboutPage } from "./pages/AboutPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { SettingsPage } from "./pages/SettingsPage";
@@ -70,12 +69,6 @@ export function App(): React.JSX.Element {
           }
         }
       }),
-      window.app.onInstallProgress(e => {
-        useUiStore.getState().setInstallProgress(e);
-      }),
-      window.app.onInstallError(e => {
-        useUiStore.getState().setInstallError(e.message);
-      }),
       window.app.onFilesDropped(paths => {
         void useFileStore.getState().addPaths(paths);
       }),
@@ -133,7 +126,6 @@ export function App(): React.JSX.Element {
       </div>
       {page === "main" && <ActionBar />}
       <ResultPanel />
-      <VipsInstallModal />
       <UpdateModal />
       <Toasts />
     </div>

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 瞬图压缩 · 桌面端启动器（Windows 沙箱稳定版）
+# 字域引擎 · 桌面端启动器（Windows 沙箱稳定版）
 #
 # 已验证的关键约束（缺一不可）：
-#   1. 启动 CWD 必须为「项目根目录」(/f/AI/CodeX/图片压缩/shuntu-desktop)。
+#   1. 启动 CWD 必须为「项目根目录」(F:/AI/WorkBuddy/字体转换)。
 #      在 apps/desktop 下启动会让 electron 主进程 V8 断言崩溃
 #      (Assertion failed: isolate_data->snapshot_data() != nullptr)。
 #   2. 入口必须用 run.js 包装 require('./out/main/index.js')。
@@ -15,14 +15,14 @@
 #   5. 必须 unset NODE_OPTIONS（当前环境预设了 --require 安全删除 shim，会污染 electron）。
 #
 # 用法（在交互桌面会话中）：
-#   schtasks /create /tn ShuntuRun /tr "\"C:\Program Files\Git\bin\bash.exe\" \"<本文件绝对路径>\"" /sc once /st 00:00 /f
-#   schtasks /run /tn ShuntuRun
+#   schtasks /create /tn GlyphRun /tr "\"C:\Program Files\Git\bin\bash.exe\" \"<本文件绝对路径>\"" /sc once /st 00:00 /f
+#   schtasks /run /tn GlyphRun
 #
 # 说明：本启动器只负责「加载已有的 out/ 构建产物」。
-#       修改源码后请先手动构建：pnpm --filter vips-thumbnail-desktop build
+#       修改源码后请先手动构建：pnpm --filter glyphcore-desktop build
 unset ELECTRON_RUN_AS_NODE
 unset NODE_OPTIONS
-cd "/f/AI/CodeX/图片压缩/shuntu-desktop"
+cd "/f/AI/WorkBuddy/字体转换"
 echo "[launch] $(date) cwd=$(pwd)" > apps/desktop/launch.log
 node_modules/electron/dist/electron.exe apps/desktop/run.js --no-sandbox >> apps/desktop/launch.log 2>&1
 echo "[launch] exit=$?" >> apps/desktop/launch.log

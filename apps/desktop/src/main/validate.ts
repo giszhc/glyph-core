@@ -5,22 +5,23 @@
 import path from "node:path";
 import {
   ConfigError,
+  MAX_CHARS_LENGTH,
   SUPPORTED_EXTS,
   validateConcurrency,
-  validateExt,
-  validateQuality,
-  validateSize
-} from "@giszhc/vips-thumbnail-core";
-import type { SupportedExt } from "@giszhc/vips-thumbnail-core";
+  validateTargetFormat
+} from "@giszhc/glyphcore";
+import type { SupportedExt, TargetFormat } from "@giszhc/glyphcore";
 import type {
   FeedbackRequest,
   FileEntry,
-  ProcessOptions,
   ScanRequest,
   Settings,
   TaskStartRequest,
   WindowControlRequest
 } from "../shared/ipc-types";
+
+// 供测试直接引用（校验逻辑在 core 层实现）
+export { validateTargetFormat } from "@giszhc/glyphcore";
 
 export function assertAbsolutePath(value: unknown, label: string): string {
   if (typeof value !== "string" || value.length === 0) {
@@ -51,25 +52,27 @@ export function validateScanRequest(raw: unknown): ScanRequest {
   return { paths, recursive: request.recursive === true };
 }
 
-function validateProcessOptions(raw: unknown): ProcessOptions {
-  const options = raw as Partial<ProcessOptions> | null;
-  if (!options) throw new ConfigError("缺少压缩参数");
-  return {
-    quality: validateQuality(options.quality),
-    size: validateSize(options.size),
-    ext: validateExt(options.ext),
-    grayscale: options.grayscale === true
-  };
+/** 校验字符集文本：去空白、限制长度 */
+export function validateChars(raw: unknown): string {
+  if (typeof raw !== "string") throw new ConfigError("字符集内容无效");
+  const chars = raw.trim();
+  if (chars.length === 0) {
+    throw new ConfigError("请先输入或导入需要保留的字符集文本");
+  }
+  if (chars.length > MAX_CHARS_LENGTH) {
+    throw new ConfigError(`字符集文本过长（最多 ${MAX_CHARS_LENGTH} 字）`);
+  }
+  return chars;
 }
 
-function validateFileEntry(raw: unknown): FileEntry {
+function validateFontEntry(raw: unknown): FileEntry {
   const entry = raw as Partial<FileEntry> | null;
   if (!entry) throw new ConfigError("文件条目无效");
   const absolutePath = assertAbsolutePath(entry.absolutePath, "文件路径");
   const rootDir = assertAbsolutePath(entry.rootDir, "文件所属目录");
   const ext = String(entry.ext ?? "").toLowerCase();
   if (!SUPPORTED_EXTS.includes(ext as SupportedExt)) {
-    throw new ConfigError(`不支持的图片格式：${ext || "未知"}`);
+    throw new ConfigError(`不支持的字体格式：${ext || "未知"}`);
   }
   return {
     absolutePath,
@@ -77,8 +80,6 @@ function validateFileEntry(raw: unknown): FileEntry {
     baseName: path.basename(absolutePath, path.extname(absolutePath)),
     ext: ext as FileEntry["ext"],
     size: Number(entry.size) || 0,
-    width: Number(entry.width) || 0,
-    height: Number(entry.height) || 0,
     mtimeMs: Number(entry.mtimeMs) || 0,
     rootDir
   };
@@ -87,10 +88,11 @@ function validateFileEntry(raw: unknown): FileEntry {
 export function validateTaskStartRequest(raw: unknown): TaskStartRequest {
   const request = raw as Partial<TaskStartRequest> | null;
   if (!request || !Array.isArray(request.entries) || request.entries.length === 0) {
-    throw new ConfigError("任务列表为空，请先添加图片");
+    throw new ConfigError("任务列表为空，请先添加字体文件");
   }
-  const entries = request.entries.map(validateFileEntry);
-  const options = validateProcessOptions(request.options);
+  const entries = request.entries.map(validateFontEntry);
+  const chars = validateChars(request.chars);
+  const targetFormat: TargetFormat = validateTargetFormat(request.targetFormat);
   if (request.mode !== "flat" && request.mode !== "preserve") {
     throw new ConfigError("输出模式无效（仅支持 flat / preserve）");
   }
@@ -102,24 +104,22 @@ export function validateTaskStartRequest(raw: unknown): TaskStartRequest {
   }
   return {
     entries,
-    options,
+    chars,
+    targetFormat,
     outputDir,
     mode,
     concurrency,
     name:
       typeof request.name === "string" && request.name.trim()
         ? request.name.trim().slice(0, 60)
-        : undefined,
-    smart: request.smart === true
+        : undefined
   };
 }
 
 const THEME_VALUES = ["system", "light", "dark"] as const;
 
 const SETTINGS_KEYS = new Set([
-  "quality",
-  "size",
-  "ext",
+  "targetFormat",
   "recursive",
   "preserveStructure",
   "concurrency",
@@ -139,12 +139,7 @@ export function validateSettingsPatch(raw: unknown): Partial<Settings> {
     }
   }
   const result: Partial<Settings> = {};
-  if ("quality" in patch) result.quality = validateQuality(patch.quality);
-  if ("size" in patch) result.size = validateSize(patch.size);
-  if ("ext" in patch) {
-    const ext = validateExt(patch.ext);
-    result.ext = ext === ".jpeg" ? ".jpg" : ext;
-  }
+  if ("targetFormat" in patch) result.targetFormat = validateTargetFormat(patch.targetFormat);
   if ("recursive" in patch) result.recursive = patch.recursive === true;
   if ("preserveStructure" in patch) {
     result.preserveStructure = patch.preserveStructure === true;

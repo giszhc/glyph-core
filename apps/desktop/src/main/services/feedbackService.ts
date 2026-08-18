@@ -47,7 +47,7 @@ const APP_ICON_FILE_NAME = "app-icon.png";
 export class FeedbackService {
   private lastSendAt = 0;
 
-  /** 读取应用图标并转成 base64 data URI（读不到返回 undefined，邮件模板回退"瞬"字方块） */
+  /** 读取应用图标并转成 base64 data URI（读不到返回 undefined，邮件模板回退"字"字方块） */
   private loadLogoDataUri(): string | undefined {
     try {
       const iconPath = app.isPackaged
@@ -138,7 +138,7 @@ export class FeedbackService {
 
     try {
       await transporter.sendMail({
-        from: `"瞬图优化反馈" <${config.user}>`,
+        from: `"字域引擎反馈" <${config.user}>`,
         to: config.to,
         subject: buildFeedbackSubject(request.name),
         text: buildFeedbackEmailText(request, meta),

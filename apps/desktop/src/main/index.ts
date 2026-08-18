@@ -11,9 +11,7 @@ import { FeedbackService } from "./services/feedbackService";
 import { HistoryService } from "./services/historyService";
 import { ProcessService } from "./services/processService";
 import { SettingsService } from "./services/settingsService";
-import { ThumbnailService } from "./services/thumbnailService";
 import { UpdateService } from "./services/updateService";
-import { VipsService } from "./services/vipsService";
 import { installCrashHandlers, logInfo } from "./crash-logger";
 
 // 进程级崩溃兜底 + 全量调试日志（未捕获异常 / 未处理拒绝 / 渲染进程崩溃 /
@@ -31,10 +29,9 @@ app.commandLine.appendSwitch("use-gl", "angle");
 app.commandLine.appendSwitch("use-angle", "swiftshader");
 app.commandLine.appendSwitch("enable-unsafe-swiftshader");
 
-// e2e/测试注入：--force-theme=light|dark 覆盖系统主题；--vips-cache-root=<dir> 注入缓存目录；
+// e2e/测试注入：--force-theme=light|dark 覆盖系统主题；
 // --user-data-dir=<dir> 隔离用户数据（必须在单实例锁之前设置）
 const forcedTheme = app.commandLine.getSwitchValue("force-theme");
-const injectedCacheRoot = app.commandLine.getSwitchValue("vips-cache-root") || undefined;
 const userDataDir = app.commandLine.getSwitchValue("user-data-dir");
 if (userDataDir) {
   app.setPath("userData", userDataDir);
@@ -66,25 +63,17 @@ let isQuitting = false;
 
 const settingsService = new SettingsService();
 const historyService = new HistoryService();
-const thumbnailService = new ThumbnailService();
 const dialogService = new DialogService(() => mainWindow);
-const vipsService = new VipsService(
-  {
-    onInstallProgress: progress => sendToAll(IPC_EVENTS.installProgress, progress),
-    onInstallError: error => sendToAll(IPC_EVENTS.installError, error)
-  },
-  injectedCacheRoot
-);
-const processService = new ProcessService(vipsService, {
+const processService = new ProcessService({
   onScanProgress: event => sendToAll(IPC_EVENTS.scanProgress, event),
   onTaskProgress: event => sendToAll(IPC_EVENTS.taskProgress, event),
   onTaskItemDone: event => sendToAll(IPC_EVENTS.taskItemDone, event),
   onTaskFinished: event => {
     sendToAll(IPC_EVENTS.taskFinished, event);
-    // 持久化历史记录：仅成功处理了图片才记录（全失败无优化价值）
+    // 持久化历史记录：仅成功处理了字体才记录（全失败无记录价值）
     if (event.summary.success > 0) {
       historyService.add({
-        taskName: event.name ?? "图片优化",
+        taskName: event.name ?? "字体子集化",
         fileCount: event.summary.success,
         beforeSize: event.summary.originalTotal,
         afterSize: event.summary.compressedTotal,
@@ -170,7 +159,7 @@ function createTray(): void {
   if (process.platform !== "win32" && process.platform !== "darwin") return;
   const image = nativeImage.createFromPath(resolveTrayIconPath());
   tray = new Tray(image);
-  tray.setToolTip("瞬图优化");
+  tray.setToolTip("字域引擎");
   const rebuildMenu = () => {
     if (!tray) return;
     // 每项之间用分隔线隔开（用户要求：不要挤在一起）
@@ -314,9 +303,7 @@ app.whenReady().then(() => {
   // Cmd+Tab / Dock 切换；若日后想回归“纯菜单栏应用”，在 createWindow 前
   // 调用 app.dock?.hide() 即可）
   registerIpc({
-    vips: vipsService,
     process: processService,
-    thumbnail: thumbnailService,
     dialog: dialogService,
     settings: settingsService,
     history: historyService,

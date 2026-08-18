@@ -1,7 +1,6 @@
 /**
- * 任务 store：开始/取消压缩任务、进度、汇总结果。
- * - 智能优化模式：把 mode 与任务名传给主进程，由主进程按文件格式自动决策参数；
- * - 完成时缓存 results（供结果弹窗做逐图前后对比）并刷新历史记录。
+ * 任务 store：开始/取消子集化任务、进度、汇总结果。
+ * - 完成时缓存 results（供结果弹窗逐项展示）并刷新历史记录。
  */
 import { create } from "zustand";
 import type {
@@ -25,7 +24,7 @@ interface TaskState {
   taskId: string | null;
   progress: TaskProgressEvent | null;
   summary: TaskSummary | null;
-  /** 最近一次任务的逐项结果（结果弹窗「前后对比」列表数据源） */
+  /** 最近一次任务的逐项结果（结果弹窗列表数据源） */
   results: TaskResult[] | null;
   showResult: boolean;
 
@@ -38,7 +37,7 @@ interface TaskState {
 
 /** 为历史记录生成人类可读的任务名 */
 function buildTaskName(entries: FileEntry[]): string {
-  if (entries.length === 0) return "图片优化";
+  if (entries.length === 0) return "字体子集化";
   if (entries.length === 1) {
     const entry = entries[0];
     if (entry.fromDir) {
@@ -51,9 +50,9 @@ function buildTaskName(entries: FileEntry[]): string {
   if (dirs.size === 1) {
     const root = dirs.values().next().value as string;
     const dirName = root.split(/[\\/]/).filter(Boolean).pop() ?? root;
-    return `${dirName}（${entries.length} 张）`;
+    return `${dirName}（${entries.length} 个字体）`;
   }
-  return `图片优化（${entries.length} 张）`;
+  return `字体子集化（${entries.length} 个字体）`;
 }
 
 export const useTaskStore = create<TaskState>((set, get) => ({
@@ -71,42 +70,21 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     const files = useFileStore.getState();
     if (get().running || get().finishing) return;
     if (files.entries.length === 0) {
-      ui.toast("请先添加图片文件", "error");
+      ui.toast("请先添加字体文件", "error");
       return;
     }
 
-    // 1. 检测 libvips
-    let status;
-    try {
-      status = await window.app.vipsDetect();
-    } catch (err) {
-      ui.toast(err instanceof Error ? err.message : "压缩引擎检测失败", "error");
-      return;
-    }
-    if (!status.available) {
-      if (status.canAutoInstall) {
-        // 弹出安装确认，安装成功后自动重试开始
-        ui.openVipsModal(() => {
-          void get().start();
-        });
-      } else {
-        ui.toast(status.guide ?? "未检测到压缩引擎，请先安装", "error");
-      }
-      return;
-    }
-
-    // 2. 组装任务请求（智能模式由主进程逐文件决策，手动模式用面板参数）
+    // 组装任务请求
     const { params } = useSettingsStore.getState();
+    if (!params.chars.trim()) {
+      ui.toast("请先输入或导入需要保留的字符集文本", "error");
+      return;
+    }
     const request = {
       entries: files.entries,
       name: buildTaskName(files.entries),
-      options: {
-        quality: params.quality,
-        size: params.size,
-        ext: params.ext,
-        grayscale: params.grayscale
-      },
-      smart: params.mode === "smart",
+      chars: params.chars,
+      targetFormat: params.targetFormat,
       outputDir: params.outputDir,
       mode: (params.preserveStructure ? "preserve" : "flat") as "preserve" | "flat",
       concurrency: params.concurrency
@@ -160,7 +138,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     if (e.taskId !== get().taskId) return;
     const prev = get().progress;
     const total = prev?.total ?? e.results?.length ?? 1;
-    // 先把进度条补满并保留显示，制造“走满”的过渡感；延迟后再弹窗
+    // 先把进度条补满并保留显示，制造"走满"的过渡感；延迟后再弹窗
     set({
       running: false,
       canceling: false,
@@ -172,7 +150,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       summary: e.summary,
       results: e.results
     });
-    // 刷新历史记录（累计优化数量 / 累计节省空间）
+    // 刷新历史记录（累计转换数量 / 累计节省空间）
     void useHistoryStore.getState().refresh();
     window.setTimeout(() => {
       // 期间若已启动新任务（finishing 被重置）则不再弹窗

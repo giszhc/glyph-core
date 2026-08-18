@@ -1,5 +1,5 @@
-appId: com.giszhc.vips-thumbnail-desktop
-productName: 瞬图优化
+appId: com.giszhc.glyphcore-desktop
+productName: 字域引擎
 copyright: Copyright © 2026 giszhc
 
 electronDownload:
@@ -17,6 +17,13 @@ files:
 
 asar: true
 
+# subset-font 族含独立 .wasm 文件（harfbuzzjs/hb-subset.wasm），运行时经
+# require.resolve + fs 读取；asarUnpack 使其以真实文件存在，避免 wasm 加载失败。
+asarUnpack:
+  - "**/node_modules/subset-font/**"
+  - "**/node_modules/harfbuzzjs/**"
+  - "**/node_modules/wawoff2/**"
+
 # 运行时读取的静态资源：反馈邮件内联应用图标（dev 直接从 renderer assets 读取同一文件）
 extraResources:
   - from: src/renderer/src/assets/app-icon.png
@@ -33,7 +40,7 @@ win:
       arch:
         - x64
   icon: build/icon.ico
-  artifactName: "vips-thumbnail-desktop-setup-${version}.exe"
+  artifactName: "glyphcore-desktop-setup-${version}.exe"
   # 托盘图标：运行时从 resources 根目录读取
   extraResources:
     - from: build/icon.ico
@@ -45,9 +52,9 @@ mac:
       arch:
         - universal
   icon: build/icon.icns
-  category: public.app-category.photography
+  category: public.app-category.utilities
   darkModeSupport: true
-  artifactName: "vips-thumbnail-desktop-${version}-${arch}.dmg"
+  artifactName: "glyphcore-desktop-${version}-${arch}.dmg"
   # 托盘图标（菜单栏 Status Item）：运行时从 resources 根目录读取
   extraResources:
     - from: build/tray-icon.png
@@ -56,7 +63,7 @@ mac:
       to: tray-icon@2x.png
 
 dmg:
-  title: "瞬图优化 ${version}"
+  title: "字域引擎 ${version}"
   # UDBZ = bzip2 压缩，比默认 UDZO(zlib) 体积更小
   format: UDBZ
   contents:
@@ -73,7 +80,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: 瞬图优化
+  shortcutName: 字域引擎
   # 中文安装界面
   installerLanguages:
     - zh_CN

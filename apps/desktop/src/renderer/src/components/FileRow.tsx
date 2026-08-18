@@ -8,7 +8,7 @@ import {
   Ban,
   CheckCircle2,
   CircleDashed,
-  FileImage,
+  FileType2,
   FolderOpen,
   Loader2,
   Trash2,
@@ -80,23 +80,15 @@ export const FileRow = memo(function FileRow({
   onRemove
 }: FileProps): React.JSX.Element {
   const ext = entry.fileName.toLowerCase().split(".").pop() ?? "";
-  // 所有图片统一蓝色标识（jpg/png/webp/gif/tiff/bmp/svg 同色），文件夹黄色，其他灰色
+  // 字体统一蓝色标识（ttf/otf/woff/woff2 同色），文件夹黄色
   const iconTone =
-    ext === "jpg" ||
-    ext === "jpeg" ||
-    ext === "png" ||
-    ext === "webp" ||
-    ext === "gif" ||
-    ext === "tiff" ||
-    ext === "tif" ||
-    ext === "bmp" ||
-    ext === "svg"
+    ext === "ttf" || ext === "otf" || ext === "woff" || ext === "woff2"
       ? "image"
       : "other";
   return (
     <div className="file-row" style={{ top }}>
       <div className={`file-icon file-icon--${iconTone}`}>
-        <FileImage size={20} />
+        <FileType2 size={20} />
       </div>
       <div className="col-name">
         <div className="name" title={entry.absolutePath}>
@@ -222,7 +214,7 @@ export const DirRow = memo(function DirRow({
           {dirName}
         </div>
         <div className="sub" title={rootDir}>
-          {agg.count} 张图片 · {rootDir}
+          {agg.count} 个字体 · {rootDir}
         </div>
       </div>
       <div className="col-size">{formatBytes(agg.totalSize)}</div>

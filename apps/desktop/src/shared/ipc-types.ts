@@ -4,20 +4,16 @@
  */
 import type {
   FileEntry,
-  InstallProgress,
-  OutputExt,
   OutputMode,
-  ProcessOptions,
+  TargetFormat,
   TaskResult,
   TaskStatus
-} from "@giszhc/vips-thumbnail-core";
+} from "@giszhc/glyphcore";
 
 export type {
   FileEntry,
-  InstallProgress,
-  OutputExt,
   OutputMode,
-  ProcessOptions,
+  TargetFormat,
   TaskResult,
   TaskStatus
 };
@@ -26,12 +22,8 @@ export type ThemePref = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
 export interface Settings {
-  /** 默认压缩质量 1-100 */
-  quality: number;
-  /** 默认最长边；null=保持原尺寸 */
-  size: number | null;
-  /** 默认输出格式；null=保持原格式 */
-  ext: OutputExt | null;
+  /** 默认输出格式（子集化 targetFormat） */
+  targetFormat: TargetFormat;
   /** 默认递归子目录 */
   recursive: boolean;
   /** 默认保留目录结构 */
@@ -40,20 +32,10 @@ export interface Settings {
   concurrency: number;
   /** 主题偏好 */
   theme: ThemePref;
-  /** 固定输出目录；null=源目录旁 compressed */
+  /** 固定输出目录；null=源目录旁 subset */
   outputDir: string | null;
   /** 完成后自动打开输出目录 */
   openAfterFinish: boolean;
-}
-
-export interface VipsStatus {
-  available: boolean;
-  version?: string;
-  path?: string;
-  /** 当前平台是否支持一键安装（仅 Windows x64） */
-  canAutoInstall: boolean;
-  /** 不可自动安装时的中文安装指引 */
-  guide?: string;
 }
 
 export interface ScanRequest {
@@ -68,14 +50,15 @@ export interface ScanProgressEvent {
 
 export interface TaskStartRequest {
   entries: FileEntry[];
-  options: ProcessOptions;
+  /** 需要保留的字符集文本（子集化依据） */
+  chars: string;
+  /** 输出格式：sfnt(ttf)/woff/woff2 */
+  targetFormat: TargetFormat;
   outputDir: string | null;
   mode: OutputMode;
   concurrency: number;
-  /** 任务名称（历史记录展示用；缺省时主进程回退为"图片优化"） */
+  /** 任务名称（历史记录展示用；缺省时主进程回退为"字体子集化"） */
   name?: string;
-  /** true = 智能优化模式：主进程按每个文件的格式自动决定质量/格式/尺寸（忽略 options） */
-  smart?: boolean;
 }
 
 export interface TaskProgressEvent {
@@ -111,7 +94,7 @@ export interface TaskFinishedEvent {
   name?: string;
 }
 
-/** 一次压缩任务的持久化历史记录（optimization_history） */
+/** 一次子集化任务的持久化历史记录（history.json） */
 export interface HistoryRecord {
   id: string;
   /** epoch ms */
@@ -124,24 +107,22 @@ export interface HistoryRecord {
   savedPercent: number;
   durationMs: number;
   outputDir: string;
+  /** 子集化保留的字符数（可选，历史页展示用） */
+  charCount?: number;
 }
 
 /** 历史记录聚合视图：累计数据 + 记录列表（新记录在前） */
 export interface HistorySummary {
-  /** 累计优化图片数量（所有记录 fileCount 之和） */
+  /** 累计转换字体数量（所有记录 fileCount 之和） */
   totalCount: number;
   /** 累计节省空间（字节） */
   totalSaved: number;
   records: HistoryRecord[];
 }
 
-export interface InstallErrorEvent {
-  message: string;
-  phase: string;
-}
-
-export interface ThumbnailResponse {
-  dataUrl: string;
+/** 读取文本文件（导入字符集 .txt）的结果 */
+export interface ReadTextFileResult {
+  content: string;
 }
 
 export interface WindowControlRequest {
@@ -199,23 +180,17 @@ export interface AppApi {
   pickOutputDirectory(): Promise<string | null>;
   // 扫描 / 文件
   scan(request: ScanRequest): Promise<FileEntry[]>;
-  thumbnail(path: string): Promise<ThumbnailResponse>;
-  /** 读取图片宽高（结果弹窗前后对比展示用；webp/gif 等无文件头可解析时返回 null） */
-  imageInfo(path: string): Promise<{ width: number; height: number } | null>;
+  /** 读取文本文件内容（导入字符集 .txt 用） */
+  readTextFile(path: string): Promise<ReadTextFileResult>;
   openInExplorer(path: string): Promise<void>;
   // 任务
   startTask(request: TaskStartRequest): Promise<{ taskId: string }>;
   cancelTask(taskId: string): Promise<void>;
-  // libvips
-  vipsDetect(): Promise<VipsStatus>;
-  vipsInstall(): Promise<{ executable: string }>;
-  vipsCancelInstall(): Promise<void>;
-  vipsClearCache(): Promise<void>;
   // 设置
   getSettings(): Promise<Settings>;
   setSettings(patch: Partial<Settings>): Promise<Settings>;
   resetSettings(): Promise<Settings>;
-  // 历史优化记录
+  // 历史转换记录
   getHistory(): Promise<HistorySummary>;
   clearHistory(): Promise<void>;
   // 应用 / 窗口
@@ -242,8 +217,6 @@ export interface AppApi {
   onTaskProgress(cb: (e: TaskProgressEvent) => void): () => void;
   onTaskItemDone(cb: (e: TaskItemDoneEvent) => void): () => void;
   onTaskFinished(cb: (e: TaskFinishedEvent) => void): () => void;
-  onInstallProgress(cb: (e: InstallProgress) => void): () => void;
-  onInstallError(cb: (e: InstallErrorEvent) => void): () => void;
   onSystemTheme(cb: (theme: ResolvedTheme) => void): () => void;
   onMaximizeChange(cb: (maximized: boolean) => void): () => void;
   onFilesDropped(cb: (paths: string[]) => void): () => void;
@@ -258,15 +231,10 @@ export const IPC = {
   dialogOpenDirectory: "dialog:openDirectory",
   dialogPickOutputDir: "dialog:pickOutputDir",
   fsScan: "fs:scan",
-  fsThumbnail: "fs:thumbnail",
-  fsImageInfo: "fs:imageInfo",
+  fsReadTextFile: "fs:readTextFile",
   fsOpenInExplorer: "fs:openInExplorer",
   taskStart: "task:start",
   taskCancel: "task:cancel",
-  vipsDetect: "vips:detect",
-  vipsInstall: "vips:install",
-  vipsCancelInstall: "vips:cancelInstall",
-  vipsClearCache: "vips:clearCache",
   settingsGet: "settings:get",
   settingsSet: "settings:set",
   settingsReset: "settings:reset",
@@ -290,8 +258,6 @@ export const IPC_EVENTS = {
   taskProgress: "task:progress",
   taskItemDone: "task:itemDone",
   taskFinished: "task:finished",
-  installProgress: "vips:install:progress",
-  installError: "vips:install:error",
   systemTheme: "theme:system",
   maximizeChange: "window:maximizeChange",
   filesDropped: "files:dropped",

@@ -33,7 +33,7 @@ describe("escapeHtml", () => {
 
 describe("buildFeedbackSubject", () => {
   it("生成主题", () => {
-    expect(buildFeedbackSubject("小李")).toBe("【瞬图优化】用户反馈：小李");
+    expect(buildFeedbackSubject("小李")).toBe("【字域引擎】用户反馈：小李");
   });
 });
 
@@ -70,10 +70,10 @@ describe("buildFeedbackEmailHtml", () => {
   it("传入 logo data URI 时内联图标，否则回退品牌字", () => {
     const withLogo = buildFeedbackEmailHtml(data, meta, "data:image/png;base64,AAAA");
     expect(withLogo).toContain('<img src="data:image/png;base64,AAAA"');
-    expect(withLogo).not.toContain(">瞬</span>");
+    expect(withLogo).not.toContain(">字</span>");
     const fallback = buildFeedbackEmailHtml(data, meta);
     expect(fallback).not.toContain("<img");
-    expect(fallback).toContain(">瞬</span>");
+    expect(fallback).toContain(">字</span>");
   });
 
   it("邮件宽度为 760px", () => {

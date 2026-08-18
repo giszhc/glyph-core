@@ -4,11 +4,9 @@
  */
 import {
   Cpu,
-  Download,
+  FileType2,
   FolderTree,
-  FolderOpen,
   Gift,
-  Image as ImageIcon,
   Layers,
   Palette,
   Rocket,
@@ -18,6 +16,12 @@ import { useSettingsStore } from "../stores/settingsStore";
 import { useUiStore } from "../stores/uiStore";
 import { SegmentedControl } from "../components/SegmentedControl";
 import "../styles/settings.css";
+
+const FORMAT_OPTIONS: Array<{ label: string; value: "sfnt" | "woff" | "woff2" }> = [
+  { label: "TTF", value: "sfnt" },
+  { label: "WOFF", value: "woff" },
+  { label: "WOFF2", value: "woff2" }
+];
 
 export function SettingsPage(): React.JSX.Element {
   const settings = useSettingsStore(s => s.settings);
@@ -37,36 +41,30 @@ export function SettingsPage(): React.JSX.Element {
     <div className="page">
       <header className="settings-header">
         <h1>设置</h1>
-        <p className="subtitle">自定义瞬图优化的行为与外观</p>
+        <p className="subtitle">自定义字域引擎的行为与外观</p>
       </header>
 
-      {/* 默认压缩参数 */}
+      {/* 默认子集化参数 */}
       <section className="settings-group">
         <h2 className="settings-group-title">
           <span className="group-icon"><Gift size={16} /></span>
-          默认压缩参数
+          默认子集化参数
         </h2>
         <div className="settings-card">
-          {/* 默认质量：Slider + 数值 */}
+          {/* 默认输出格式：Segmented */}
           <div className="settings-row">
-            <span className="row-icon"><ImageIcon size={18} /></span>
+            <span className="row-icon"><FileType2 size={18} /></span>
             <div className="info">
-              <div className="title">默认质量</div>
-              <div className="desc">新会话弹窗面板的初始质量（1~100）</div>
+              <div className="title">默认输出格式</div>
+              <div className="desc">新会话参数面板的初始输出格式</div>
             </div>
             <div className="control">
-              <input
-                type="range"
-                min={1}
-                max={100}
-                className="slider"
-                style={{
-                  ["--fill" as string]: `${((settings.quality - 1) / 99) * 100}%`
-                }}
-                value={settings.quality}
-                onChange={e => patch({ quality: Number(e.target.value) })}
+              <SegmentedControl
+                options={FORMAT_OPTIONS}
+                value={settings.targetFormat}
+                onChange={v => patch({ targetFormat: v })}
+                minWidth={200}
               />
-              <span className="slider-value">{settings.quality}</span>
             </div>
           </div>
 
@@ -115,7 +113,7 @@ export function SettingsPage(): React.JSX.Element {
             <span className="row-icon"><Cpu size={18} /></span>
             <div className="info">
               <div className="title">默认并发数</div>
-              <div className="desc">同时处理的图片数量（1~4）</div>
+              <div className="desc">同时处理的字体数量（1~4）</div>
             </div>
             <div className="control">
               <SegmentedControl
@@ -172,38 +170,6 @@ export function SettingsPage(): React.JSX.Element {
                 onChange={v => patch({ theme: v })}
                 minWidth={260}
               />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 下载缓存 */}
-      <section className="settings-group">
-        <h2 className="settings-group-title">
-          <span className="group-icon"><Download size={16} /></span>
-          下载缓存
-        </h2>
-        <div className="settings-card">
-          <div className="settings-row">
-            <div className="info">
-              <div className="title">清除下载缓存</div>
-              <div className="desc">清理压缩引擎安装包的本地缓存</div>
-            </div>
-            <div className="control">
-              <button
-                type="button"
-                className="btn-soft"
-                onClick={() => {
-                  void window.app
-                    .vipsClearCache()
-                    .then(() => toast("已清除下载缓存", "success"))
-                    .catch((err: unknown) => {
-                      toast(err instanceof Error ? err.message : "清除失败", "error");
-                    });
-                }}
-              >
-                清除下载缓存
-              </button>
             </div>
           </div>
         </div>

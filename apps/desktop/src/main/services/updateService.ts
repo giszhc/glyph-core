@@ -1,15 +1,21 @@
 /**
- * 自动更新服务：检查 GitHub Releases 的最新版（shuntu-optimize 仓库），下载新安装包并静默安装。
+ * 自动更新服务：检查 GitHub Releases 的最新版，下载新安装包并静默安装。
+ *
+ * 迁移策略（2026-08-18 品牌改名「字域引擎 GlyphCore」）：
+ * - P3 建好 giszhc/glyphcore 仓库后，把 RELEASES_API / OFFICIAL_SITE_URL
+ *   切到新仓库，并与发布脚本同一提交生效；
+ * - 此前暂用旧仓库 giszhc/shuntu-optimize（避免更新链路断裂）；
+ *   资产命名已按 glyphcore-desktop-* 匹配，旧仓库无匹配资产时表现为"无更新"。
  *
  * 版本源（2026-08-05 起由 Gitee latest.json 迁移到 GitHub Releases）：
  *   GET https://api.github.com/repos/giszhc/shuntu-optimize/releases/latest
  *   返回最新 release：tag_name（版本号，如 v1.2.1）、body（发布日志，作为更新说明）、assets（安装包资产）。
  *   公开仓库无需 token；未认证限流 60 次/小时/IP，对更新检查足够。
  *
- * 资产命名约定（2026-08-05 起带版本号，与 scripts/publish-to-github-release.mjs 一致）：
- *   - shuntu-desktop-<版本>.exe        （Windows，如 shuntu-desktop-1.2.2.exe）
- *   - shuntu-desktop-arm64-<版本>.dmg  （macOS Apple 芯片）
- *   - shuntu-desktop-x64-<版本>.dmg    （macOS Intel）
+ * 资产命名约定（与 scripts/publish-to-github-release.mjs 一致）：
+ *   - glyphcore-desktop-<版本>.exe        （Windows，如 glyphcore-desktop-1.2.2.exe）
+ *   - glyphcore-desktop-arm64-<版本>.dmg  （macOS Apple 芯片）
+ *   - glyphcore-desktop-x64-<版本>.dmg    （macOS Intel）
  *   官网下载按钮使用 https://github.com/giszhc/shuntu-optimize/releases/latest/download/<资产名> 直链，
  *   永远指向最新 release 的资产。
  *
@@ -38,7 +44,7 @@ const RELEASES_API = "https://api.github.com/repos/giszhc/shuntu-optimize/releas
  * "Request forbidden by administrative rules"）；Node https.get 默认不带，
  * 必须显式设置（2026-08-05 实锤修复）。
  */
-const USER_AGENT = "shuntu-desktop-updater/1.0";
+const USER_AGENT = "glyphcore-desktop-updater/1.0";
 
 interface GitHubAsset {
   name?: string;
@@ -54,21 +60,21 @@ interface GitHubRelease {
 
 /**
  * 从 GitHub Release 资产中按平台/架构选择安装包直链。
- * 资产名带版本号（2026-08-05 起，如 shuntu-desktop-1.2.2.exe）；兼容旧版无版本命名。
- * - Windows 任意架构 → shuntu-desktop-<版本>.exe
- * - macOS arm64      → shuntu-desktop-arm64-<版本>.dmg
- * - macOS x64        → shuntu-desktop-x64-<版本>.dmg
+ * 资产名带版本号（2026-08-05 起，如 glyphcore-desktop-1.2.2.exe）；兼容旧版无版本命名。
+ * - Windows 任意架构 → glyphcore-desktop-<版本>.exe
+ * - macOS arm64      → glyphcore-desktop-arm64-<版本>.dmg
+ * - macOS x64        → glyphcore-desktop-x64-<版本>.dmg
  * 缺失对应资产时回退到第一个可用资产；都没有返回 undefined。
  */
 export function pickDownloadUrl(assets: GitHubAsset[] = []): string | undefined {
   const byPattern = (pattern: RegExp) => assets.find((a) => a.name && pattern.test(a.name))?.browser_download_url;
   // 带版本命名优先，兼容旧版固定命名
-  const winUrl = byPattern(/^shuntu-desktop-\d+\.\d+\.\d+\.exe$/) ?? byPattern(/^shuntu-desktop\.exe$/);
+  const winUrl = byPattern(/^glyphcore-desktop-\d+\.\d+\.\d+\.exe$/) ?? byPattern(/^shuntu-desktop\.exe$/);
   if (process.platform === "darwin") {
     const macUrl =
       process.arch === "arm64"
-        ? byPattern(/^shuntu-desktop-arm64-\d+\.\d+\.\d+\.dmg$/) ?? byPattern(/^shuntu-desktop-arm64\.dmg$/)
-        : byPattern(/^shuntu-desktop-x64-\d+\.\d+\.\d+\.dmg$/) ?? byPattern(/^shuntu-desktop-x64\.dmg$/);
+        ? byPattern(/^glyphcore-desktop-arm64-\d+\.\d+\.\d+\.dmg$/) ?? byPattern(/^glyphcore-desktop-arm64\.dmg$/)
+        : byPattern(/^glyphcore-desktop-x64-\d+\.\d+\.\d+\.dmg$/) ?? byPattern(/^glyphcore-desktop-x64\.dmg$/);
     return macUrl ?? winUrl ?? assets.find((a) => a.browser_download_url)?.browser_download_url;
   }
   return winUrl ?? assets.find((a) => a.browser_download_url)?.browser_download_url;
@@ -125,7 +131,7 @@ export interface UpdateServiceCallbacks {
   onStatus: (event: UpdateStatusEvent) => void;
 }
 
-/** 官网地址（GitHub Pages 静态站） */
+/** 官网地址（GitHub Pages 静态站；P3 切新仓库后更新为 giszhc.github.io/glyphcore） */
 export const OFFICIAL_SITE_URL = "https://giszhc.github.io/shuntu-optimize";
 
 export class UpdateService {
@@ -218,7 +224,7 @@ export class UpdateService {
     }
     const target = path.join(
       os.tmpdir(),
-      `shuntu-desktop-setup-${result.latestVersion}.exe`
+      `glyphcore-desktop-setup-${result.latestVersion}.exe`
     );
     logInfo("update", `开始下载更新：${result.downloadUrl} → ${target}`);
     // 取消控制器：渲染层「取消」时中止下载；取消后不再推送事件，弹窗保持关闭

@@ -4,25 +4,25 @@
 import { describe, expect, it } from "vitest";
 import {
   assertAbsolutePath,
+  validateChars,
   validateFeedbackRequest,
   validateScanRequest,
   validateSettingsPatch,
+  validateTargetFormat,
   validateTaskId,
   validateTaskStartRequest,
   validateWindowControl
 } from "../validate";
 
-const abs = process.platform === "win32" ? "C:\\tmp\\a.jpg" : "/tmp/a.jpg";
+const abs = process.platform === "win32" ? "C:\\tmp\\font.ttf" : "/tmp/font.ttf";
 
 function entry(overrides: Record<string, unknown> = {}) {
   return {
     absolutePath: abs,
-    fileName: "a.jpg",
-    baseName: "a",
-    ext: ".jpg",
+    fileName: "font.ttf",
+    baseName: "font",
+    ext: ".ttf",
     size: 100,
-    width: 10,
-    height: 10,
     mtimeMs: 1,
     rootDir: process.platform === "win32" ? "C:\\tmp" : "/tmp",
     ...overrides
@@ -34,7 +34,7 @@ describe("assertAbsolutePath", () => {
     expect(() => assertAbsolutePath(abs, "路径")).not.toThrow();
   });
 
-  it.each(["", "relative/a.jpg", "a.jpg", "..\\b.png"])(
+  it.each(["", "relative/font.ttf", "font.ttf", "..\\b.ttf"])(
     "拒绝相对/空路径 %s",
     p => {
       expect(() => assertAbsolutePath(p, "路径")).toThrow();
@@ -73,10 +73,41 @@ describe("validateScanRequest", () => {
   });
 });
 
+describe("validateTargetFormat", () => {
+  it("接受 sfnt/woff/woff2", () => {
+    expect(validateTargetFormat("sfnt")).toBe("sfnt");
+    expect(validateTargetFormat("woff")).toBe("woff");
+    expect(validateTargetFormat("woff2")).toBe("woff2");
+  });
+
+  it("拒绝非法格式", () => {
+    for (const bad of ["otf", "eot", "", null, undefined, 42]) {
+      expect(() => validateTargetFormat(bad)).toThrow();
+    }
+  });
+});
+
+describe("validateChars", () => {
+  it("接受非空文本并去除首尾空白", () => {
+    expect(validateChars("  你好世界  ")).toBe("你好世界");
+  });
+
+  it("拒绝空 / 全空白 / 非字符串", () => {
+    expect(() => validateChars("")).toThrow();
+    expect(() => validateChars("   ")).toThrow();
+    expect(() => validateChars(42 as unknown as string)).toThrow();
+  });
+
+  it("拒绝超长文本（>100000）", () => {
+    expect(() => validateChars("字".repeat(100001))).toThrow();
+  });
+});
+
 describe("validateTaskStartRequest", () => {
   const good = {
     entries: [entry()],
-    options: { quality: 85, size: null, ext: null },
+    chars: "你好世界",
+    targetFormat: "woff2",
     outputDir: null,
     mode: "preserve",
     concurrency: 2
@@ -90,45 +121,23 @@ describe("validateTaskStartRequest", () => {
     expect(() => validateTaskStartRequest({ ...good, entries: [] })).toThrow();
   });
 
-  it("拒绝越界 quality", () => {
+  it("拒绝空字符集", () => {
+    expect(() => validateTaskStartRequest({ ...good, chars: "" })).toThrow();
+  });
+
+  it("拒绝非法 targetFormat", () => {
     expect(() =>
-      validateTaskStartRequest({
-        ...good,
-        options: { quality: 0, size: null, ext: null }
-      })
-    ).toThrow();
-    expect(() =>
-      validateTaskStartRequest({
-        ...good,
-        options: { quality: 101, size: null, ext: null }
-      })
+      validateTaskStartRequest({ ...good, targetFormat: "otf" })
     ).toThrow();
   });
 
-  it("拒绝非法 ext", () => {
+  it("拒绝不支持的字体扩展名", () => {
     expect(() =>
       validateTaskStartRequest({
         ...good,
-        options: { quality: 85, size: null, ext: ".avif" }
+        entries: [entry({ ext: ".png", fileName: "a.png" })]
       })
     ).toThrow();
-  });
-
-  it("透传 grayscale：true 保留，非布尔宽松归一为 false", () => {
-    const ok = validateTaskStartRequest({
-      ...good,
-      options: { quality: 85, size: null, ext: null, grayscale: true }
-    });
-    expect(ok.options.grayscale).toBe(true);
-    // 缺省 / 非布尔：归一为 false（灰度默认关闭）
-    const miss = validateTaskStartRequest(good);
-    expect(miss.options.grayscale).toBe(false);
-    expect(() =>
-      validateTaskStartRequest({
-        ...good,
-        options: { quality: 85, size: null, ext: null, grayscale: "yes" }
-      })
-    ).not.toThrow();
   });
 
   it("拒绝非法 mode", () => {
@@ -144,7 +153,7 @@ describe("validateTaskStartRequest", () => {
     expect(() =>
       validateTaskStartRequest({
         ...good,
-        entries: [entry({ absolutePath: "a.jpg" })]
+        entries: [entry({ absolutePath: "font.ttf" })]
       })
     ).toThrow();
   });
@@ -153,7 +162,7 @@ describe("validateTaskStartRequest", () => {
 describe("validateSettingsPatch", () => {
   it("接受合法 patch", () => {
     expect(() =>
-      validateSettingsPatch({ quality: 70, theme: "dark", size: 1920 })
+      validateSettingsPatch({ targetFormat: "woff", theme: "dark" })
     ).not.toThrow();
   });
 
@@ -165,8 +174,8 @@ describe("validateSettingsPatch", () => {
     expect(() => validateSettingsPatch({ theme: "blue" })).toThrow();
   });
 
-  it("拒绝非法质量", () => {
-    expect(() => validateSettingsPatch({ quality: 200 })).toThrow();
+  it("拒绝非法 targetFormat", () => {
+    expect(() => validateSettingsPatch({ targetFormat: "ico" })).toThrow();
   });
 });
 

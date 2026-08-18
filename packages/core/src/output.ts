@@ -16,13 +16,8 @@ export interface OutputPlanRequest {
 }
 
 /**
- * 归一化输出扩展名：--ext 传什么用什么（与 CLI 一致），桌面端 JPG 统一传 .jpg。
- * 说明：输入白名单（SUPPORTED_EXTS）内的格式均有无损对应的保存算子（bmp→magicksave），
- * 故保持原格式无需回退；若未来加入无法输出的输入格式，在此处做回退处理。
- *
- * svg 例外：vips 可读（librsvg）但无 svgsave 保存算子，"保持原格式"（ext=null）
- * 仍返回 .svg——由 process.ts 原样透传（或灰度经 SVG 滤镜注入，见 svg.ts），
- * 不再栅格化为位图。用户显式选 .jpg/.webp 等位图输出格式时按其选择输出。
+ * 归一化输出扩展名：调用方显式传入 TARGET_FORMAT_MAP[targetFormat]（字体场景
+ * 总是指定输出格式，不传 null）；保留 resolveTargetExt 兼容旧调用约定。
  */
 export function resolveTargetExt(input: string, ext: OutputExt | null): string {
   if (ext) return ext;
@@ -81,7 +76,7 @@ export function planOutput(
   }
 
   if (path.resolve(candidate) === path.resolve(input)) {
-    throw new ConfigError("输出路径与原图相同，已阻止覆盖原图");
+    throw new ConfigError("输出路径与源字体相同，已阻止覆盖源文件");
   }
 
   taken?.add(candidate.toLowerCase());

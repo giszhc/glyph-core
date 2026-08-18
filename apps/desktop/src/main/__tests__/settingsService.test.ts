@@ -19,7 +19,7 @@ let dir: string;
 let file: string;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "vips-settings-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "glyph-settings-"));
   file = path.join(dir, "settings.json");
 });
 
@@ -39,12 +39,12 @@ describe("SettingsService", () => {
 
   it("set 后持久化到磁盘并可重新读取", () => {
     const svc = new SettingsService(file);
-    const updated = svc.set({ quality: 60, theme: "dark" });
-    expect(updated.quality).toBe(60);
+    const updated = svc.set({ targetFormat: "woff", theme: "dark" });
+    expect(updated.targetFormat).toBe("woff");
     expect(updated.theme).toBe("dark");
 
     const fresh = new SettingsService(file);
-    expect(fresh.get().quality).toBe(60);
+    expect(fresh.get().targetFormat).toBe("woff");
     expect(fresh.get().theme).toBe("dark");
     // 其余字段保持默认
     expect(fresh.get().concurrency).toBe(DEFAULT_SETTINGS.concurrency);
@@ -59,7 +59,7 @@ describe("SettingsService", () => {
   it("包含非法字段时整体回退默认值", () => {
     fs.writeFileSync(
       file,
-      JSON.stringify({ quality: 9999, hacker: true }),
+      JSON.stringify({ targetFormat: "ico", hacker: true }),
       "utf8"
     );
     const svc = new SettingsService(file);
@@ -68,19 +68,19 @@ describe("SettingsService", () => {
 
   it("reset 恢复默认并写盘", () => {
     const svc = new SettingsService(file);
-    svc.set({ quality: 10 });
+    svc.set({ targetFormat: "sfnt" });
     const restored = svc.reset();
     expect(restored).toEqual(DEFAULT_SETTINGS);
     const onDisk = JSON.parse(fs.readFileSync(file, "utf8"));
-    expect(onDisk.quality).toBe(DEFAULT_SETTINGS.quality);
+    expect(onDisk.targetFormat).toBe(DEFAULT_SETTINGS.targetFormat);
   });
 
   it("设置文件为 UTF-8 且中文路径可用", () => {
     const zhDir = path.join(dir, "中文 目录");
     const zhFile = path.join(zhDir, "settings.json");
     const svc = new SettingsService(zhFile);
-    svc.set({ outputDir: "D:\\图片 输出" });
+    svc.set({ outputDir: "D:\\字体 输出" });
     const text = fs.readFileSync(zhFile, "utf8");
-    expect(text).toContain("图片 输出");
+    expect(text).toContain("字体 输出");
   });
 });

@@ -9,11 +9,11 @@
  * 流程：
  *   1. 找安装包：
  *        - 优先 apps/desktop/release/（新构建产物）
- *        - 无则回退 ../application-software/瞬图压缩/（Gitee 旧资产，仅首次迁移用）
+ *        - 无则回退 ../application-software/字域引擎/（Gitee 旧资产，仅首次迁移用）
  *      重命名规则（资产名带版本号，如 v1.2.2）：
- *                  vips-thumbnail-desktop-setup-*.exe → shuntu-desktop-<版本>.exe
- *                  vips-thumbnail-desktop-*-arm64.dmg → shuntu-desktop-arm64-<版本>.dmg
- *                  vips-thumbnail-desktop-*-x64.dmg   → shuntu-desktop-x64-<版本>.dmg
+ *                  glyphcore-desktop-setup-*.exe → glyphcore-desktop-<版本>.exe
+ *                  glyphcore-desktop-*-arm64.dmg → glyphcore-desktop-arm64-<版本>.dmg
+ *                  glyphcore-desktop-*-x64.dmg   → glyphcore-desktop-x64-<版本>.dmg
  *   2. 版本号：
  *        - 默认自动递增 patch（读 apps/desktop/package.json，如 1.2.0 → 1.2.1）
  *        - 环境变量 RELEASE_VERSION=vX.Y.Z 可指定（首次迁移用 v1.2.0）
@@ -45,7 +45,7 @@ const UPLOAD_API = `https://uploads.github.com/repos/${OWNER}/${REPO}`;
 const DOWNLOAD_BASE = `https://github.com/${OWNER}/${REPO}/releases/latest/download`;
 
 const releaseDir = path.join(repoRoot, "apps", "desktop", "release");
-const legacyDir = path.join(repoRoot, "..", "application-software", "瞬图压缩");
+const legacyDir = path.join(repoRoot, "..", "application-software", "字域引擎");
 
 // 使用系统 Git（WorkBuddy 捆绑的 PortableGit 在本机对 .git 写入会被锁，
 // 系统 Git 位于 C:/Program Files/Git/bin/git.exe；可用环境变量 GIT_BIN 覆盖）
@@ -71,23 +71,23 @@ function findArtifact(dir, regex) {
 }
 
 // ---- 1. 找安装包 ----
-const winArtifact = findArtifact(releaseDir, /^vips-thumbnail-desktop-setup-.*\.exe$/) ?? findArtifact(legacyDir, /^shuntu-desktop\.exe$/);
-const macArmArtifact = findArtifact(releaseDir, /^vips-thumbnail-desktop-.*-arm64\.dmg$/) ?? findArtifact(legacyDir, /^shuntu-desktop-arm64\.dmg$/);
-const macX64Artifact = findArtifact(releaseDir, /^vips-thumbnail-desktop-.*-x64\.dmg$/) ?? findArtifact(legacyDir, /^shuntu-desktop-x64\.dmg$/);
+const winArtifact = findArtifact(releaseDir, /^glyphcore-desktop-setup-.*\.exe$/) ?? findArtifact(legacyDir, /^shuntu-desktop\.exe$/);
+const macArmArtifact = findArtifact(releaseDir, /^glyphcore-desktop-.*-arm64\.dmg$/) ?? findArtifact(legacyDir, /^glyphcore-desktop-arm64\.dmg$/);
+const macX64Artifact = findArtifact(releaseDir, /^glyphcore-desktop-.*-x64\.dmg$/) ?? findArtifact(legacyDir, /^glyphcore-desktop-x64\.dmg$/);
 
 const assetDefs = [];
 
 // 确定每个资产的实际源路径（releaseDir 优先，其次 legacyDir）
-// 资产名带版本号（如 shuntu-desktop-1.2.2.exe），assetDefs 在版本号确定后创建
+// 资产名带版本号（如 glyphcore-desktop-1.2.2.exe），assetDefs 在版本号确定后创建
 function assetSource(name) {
   const inRelease = path.join(releaseDir, name);
   const inLegacy = path.join(legacyDir, name);
   if (fs.existsSync(inRelease)) return inRelease;
   if (fs.existsSync(inLegacy)) return inLegacy;
   // release 产物可能是 vips-thumbnail-* 命名，需要转换
-  if (name === `shuntu-desktop-${version}.exe` && winArtifact) return path.join(releaseDir, winArtifact);
-  if (name === `shuntu-desktop-arm64-${version}.dmg` && macArmArtifact) return path.join(releaseDir, macArmArtifact);
-  if (name === `shuntu-desktop-x64-${version}.dmg` && macX64Artifact) return path.join(releaseDir, macX64Artifact);
+  if (name === `glyphcore-desktop-${version}.exe` && winArtifact) return path.join(releaseDir, winArtifact);
+  if (name === `glyphcore-desktop-arm64-${version}.dmg` && macArmArtifact) return path.join(releaseDir, macArmArtifact);
+  if (name === `glyphcore-desktop-x64-${version}.dmg` && macX64Artifact) return path.join(releaseDir, macX64Artifact);
   return null;
 }
 
@@ -110,13 +110,13 @@ if (!version) {
 const tag = `v${version}`;
 log(`发布版本：v${version}${autoBumped ? `（自动递增自 ${desktopPkg.version}）` : "（手动指定）"}`);
 
-// ---- 1b. 按版本号生成资产定义（资产名带版本，如 shuntu-desktop-1.2.2.exe） ----
-if (winArtifact) assetDefs.push({ label: "Windows", name: `shuntu-desktop-${version}.exe` });
-if (macArmArtifact) assetDefs.push({ label: "macOS(Apple芯片)", name: `shuntu-desktop-arm64-${version}.dmg` });
-if (macX64Artifact) assetDefs.push({ label: "macOS(Intel)", name: `shuntu-desktop-x64-${version}.dmg` });
+// ---- 1b. 按版本号生成资产定义（资产名带版本，如 glyphcore-desktop-1.2.2.exe） ----
+if (winArtifact) assetDefs.push({ label: "Windows", name: `glyphcore-desktop-${version}.exe` });
+if (macArmArtifact) assetDefs.push({ label: "macOS(Apple芯片)", name: `glyphcore-desktop-arm64-${version}.dmg` });
+if (macX64Artifact) assetDefs.push({ label: "macOS(Intel)", name: `glyphcore-desktop-x64-${version}.dmg` });
 
 if (assetDefs.length === 0) {
-  console.error("[publish:application] 未找到安装包（检查 apps/desktop/release/ 或 ../application-software/瞬图压缩/）。");
+  console.error("[publish:application] 未找到安装包（检查 apps/desktop/release/ 或 ../application-software/字域引擎/）。");
   console.error("[publish:application] 请先运行 pnpm dist:win / pnpm dist:mac:* 打包。");
   process.exit(1);
 }
@@ -174,7 +174,7 @@ const notes = buildReleaseNotes(version, assetDefs.map((a) => ({ ...a, file: ass
 
 function buildReleaseNotes(ver, assets) {
   const lines = [];
-  lines.push(`## 瞬图优化 v${ver}`);
+  lines.push(`## 字域引擎 v${ver}`);
   lines.push("");
   lines.push("> 官网：https://giszhc.github.io/shuntu-optimize");
   lines.push("");
@@ -226,7 +226,7 @@ async function apiFetch(url, options = {}) {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "shuntu-publish-script",
+      "User-Agent": "glyphcore-publish-script",
       ...(options.headers || {})
     }
   });
@@ -290,9 +290,9 @@ for (const a of assetDefs) {
 log("————————————————————————");
 log(`发布完成 ✅ 版本 v${version}`);
 log("下载地址（永远指向最新 release）：");
-log(`  Windows：${DOWNLOAD_BASE}/shuntu-desktop-${version}.exe`);
-log(`  macOS(Apple芯片)：${DOWNLOAD_BASE}/shuntu-desktop-arm64-${version}.dmg`);
-log(`  macOS(Intel)：${DOWNLOAD_BASE}/shuntu-desktop-x64-${version}.dmg`);
+log(`  Windows：${DOWNLOAD_BASE}/glyphcore-desktop-${version}.exe`);
+log(`  macOS(Apple芯片)：${DOWNLOAD_BASE}/glyphcore-desktop-arm64-${version}.dmg`);
+log(`  macOS(Intel)：${DOWNLOAD_BASE}/glyphcore-desktop-x64-${version}.dmg`);
 
 function getToken() {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;

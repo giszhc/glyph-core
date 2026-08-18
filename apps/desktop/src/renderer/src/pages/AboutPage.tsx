@@ -43,13 +43,13 @@ export function AboutPage(): React.JSX.Element {
       <div className="about-page">
         <header className="settings-header">
           <h1>关于</h1>
-          <p className="subtitle">了解瞬图优化的功能与支持信息</p>
+          <p className="subtitle">了解字域引擎的功能与支持信息</p>
         </header>
 
         <div className="about-main">
           <div className="about-left">
-            <img className="about-app-icon" src={appIcon} alt="瞬图优化" />
-            <h2 className="about-app-name">瞬图优化</h2>
+            <img className="about-app-icon" src={appIcon} alt="字域引擎" />
+            <h2 className="about-app-name">字域引擎</h2>
             <div className="about-app-version">v{version}</div>
             <button
               type="button"
@@ -61,9 +61,9 @@ export function AboutPage(): React.JSX.Element {
               {updateChecking ? "正在检查…" : "检查更新"}
             </button>
             <p className="about-app-desc">
-              让每一张图片更轻、更快、更专业
+              让每一款字体更轻、更快、更精准
               <br />
-              瞬图优化帮助设计师、开发者、商家压缩优化图片，节省存储空间，提升网络加载速度。
+              字域引擎帮助设计师、开发者、出版人裁剪字体子集，按需保留字符，显著缩小字体体积，提升加载速度。
             </p>
           </div>
 
@@ -76,7 +76,7 @@ export function AboutPage(): React.JSX.Element {
               </h2>
               <div className="settings-card about-card-pad">
                 <p className="about-section-desc">
-                  所有处理均在本机完成，不上传任何文件；输出结果保存到独立目录，永不覆盖原图。
+                  所有处理均在本机完成，不上传任何文件；输出结果保存到独立目录，永不覆盖源字体。
                 </p>
                 <div className="about-feature-grid">
                   <FeatureCard
@@ -93,8 +93,8 @@ export function AboutPage(): React.JSX.Element {
                   />
                   <FeatureCard
                     icon={<FolderOpen size={22} />}
-                    title="原图安全"
-                    desc="永不覆盖原图文件"
+                    title="源字体安全"
+                    desc="永不覆盖源字体文件"
                     tone="orange"
                   />
                 </div>
@@ -155,7 +155,7 @@ export function AboutPage(): React.JSX.Element {
               </h2>
               <div className="settings-card about-card-pad">
                 <p className="about-section-desc">
-                  感谢所有支持和使用瞬图优化的用户，你的反馈让我们变得更好！
+                  感谢所有支持和使用字域引擎的用户，你的反馈让我们变得更好！
                 </p>
               </div>
             </section>
@@ -163,7 +163,7 @@ export function AboutPage(): React.JSX.Element {
         </div>
 
         <footer className="about-footer">
-          瞬图优化 v{version || "1.0.0"} ｜ 版权所有 © 2026 giszhc ｜ 让图片优化更简单、更安全、更高效
+          字域引擎 v{version || "1.0.0"} ｜ 版权所有 © 2026 giszhc ｜ 让字体子集化更简单、更安全、更高效
         </footer>
       </div>
     </div>

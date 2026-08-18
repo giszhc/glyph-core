@@ -6,13 +6,12 @@
  */
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
+  FileType2,
   FolderOpen,
-  ImageDown,
-  ImageIcon,
-  ImagePlus,
   Loader2,
   Sparkles,
-  Trash2
+  Trash2,
+  Type
 } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { FileEntry } from "../../../shared/ipc-types";
@@ -169,7 +168,7 @@ export function FileArea(): React.JSX.Element {
             disabled={running || scanning}
             onClick={() => void pickFiles()}
           >
-            <ImagePlus size={14} /> 添加文件
+            <FileType2 size={14} /> 添加字体
           </button>
           <button
             type="button"
@@ -182,8 +181,8 @@ export function FileArea(): React.JSX.Element {
           <div className="spacer" />
           <span className="compress-drop-toolbar-info">
             {scanning
-              ? `正在扫描…已发现 ${scannedCount} 张`
-              : `共 ${entries.length} 张图片 · ${formatBytes(totalSize)}`}
+              ? `正在扫描…已发现 ${scannedCount} 个`
+              : `共 ${entries.length} 个字体 · ${formatBytes(totalSize)}`}
           </span>
           <button
             type="button"
@@ -203,7 +202,7 @@ export function FileArea(): React.JSX.Element {
             {scanning ? (
               <Loader2 size={44} className="spin" strokeWidth={1.6} />
             ) : (
-              <ImageDown size={44} strokeWidth={1.5} />
+              <Type size={44} strokeWidth={1.5} />
             )}
             <div className="compress-drop-icon-sparkle" aria-hidden>
               <Sparkles size={14} />
@@ -211,18 +210,18 @@ export function FileArea(): React.JSX.Element {
           </div>
           <h3 className="compress-drop-title">
             {scanning
-              ? `正在扫描图片…${scannedCount > 0 ? `已发现 ${scannedCount} 张` : ""}`
-              : "拖入图片开始优化"}
+              ? `正在扫描字体…${scannedCount > 0 ? `已发现 ${scannedCount} 个` : ""}`
+              : "拖入字体开始子集化"}
           </h3>
           <p className="compress-drop-desc">
-            支持 JPG / PNG / WebP / GIF / TIFF / BMP / SVG 等格式，可拖入多个文件或整个文件夹
+            支持 TTF / OTF / WOFF / WOFF2 格式，可拖入多个文件或整个文件夹
             <br />
-            <span className="sub">智能优化自动选格式 · 输出独立目录 · 绝不覆盖原图</span>
+            <span className="sub">按字符集裁剪字体 · 输出独立目录 · 绝不覆盖源字体</span>
           </p>
           {!scanning && history && (history.totalCount > 0 || history.totalSaved > 0) && (
             <div className="compress-drop-stats">
               <span className="stat">
-                累计优化 <strong>{history.totalCount}</strong> 张
+                累计转换 <strong>{history.totalCount}</strong> 个字体
               </span>
               <span className="dot">·</span>
               <span className="stat">
@@ -237,7 +236,7 @@ export function FileArea(): React.JSX.Element {
                 className="btn btn-primary btn-lg"
                 onClick={() => void pickFiles()}
               >
-                <ImageIcon size={15} /> 选择文件
+                <FileType2 size={15} /> 选择字体
               </button>
               <button
                 type="button"
@@ -294,7 +293,7 @@ export function FileArea(): React.JSX.Element {
 
       {dragOver && (
         <div className="compress-drop-hint">
-          <span>松开以添加图片</span>
+          <span>松开以添加字体</span>
         </div>
       )}
     </section>

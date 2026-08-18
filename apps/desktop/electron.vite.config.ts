@@ -9,7 +9,20 @@ export default defineConfig({
         input: "src/main/index.ts",
         // electron 必须外置：打进 bundle 会把 npm 包装脚本（getElectronPath）
         // 当成模块执行，运行时报 "Electron failed to install correctly"
-        external: ["electron"]
+        // subset-font 族必须外置：harfbuzzjs 运行时用 require.resolve 加载
+        // 独立 .wasm 文件，打进 bundle 后 __dirname 指向 out/main，wasm 会丢失。
+        // 外置后从 node_modules 运行时解析（electron-builder 会打包生产依赖）。
+        external: [
+          "electron",
+          "subset-font",
+          "harfbuzzjs",
+          "fontverter",
+          "wawoff2",
+          "woff2sfnt-sfnt2woff",
+          "pako",
+          "lodash",
+          "p-limit"
+        ]
       }
     },
     resolve: {

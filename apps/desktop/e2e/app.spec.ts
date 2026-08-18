@@ -1,53 +1,56 @@
 /**
- * 桌面端 e2e：真实 Electron + 真实 vips。
- * 覆盖：启动、添加文件（中文/空格路径）、压缩、结果面板、取消、截图矩阵。
+ * 桌面端 e2e：真实 Electron + 真实 subset-font（HarfBuzz WASM）。
+ * 覆盖：启动、添加文件（中文/空格路径）、子集化、结果面板、页面切换、截图矩阵。
  */
 import { expect, test } from "@playwright/test";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { launchApp, makeTestImages } from "./helpers";
+import { launchApp, makeTestFonts } from "./helpers";
 
-test.describe("瞬图优化桌面端", () => {
+test.describe("字域引擎桌面端", () => {
   test("启动后显示空状态与标题栏", async () => {
     const { app, page } = await launchApp();
     try {
-      await expect(page.locator(".titlebar-title")).toContainText("瞬图");
-      await expect(page.locator(".compress-drop-title")).toContainText("拖入图片");
+      await expect(page.locator(".titlebar-title")).toContainText("字域引擎");
+      await expect(page.locator(".compress-drop-title")).toContainText("拖入字体");
       await expect(page.locator(".action-bar .btn-primary")).toBeDisabled();
     } finally {
       await app.close();
     }
   });
 
-  test("添加目录（中文/空格路径）→ 压缩 → 结果面板", async () => {
-    const imageRoot = makeTestImages();
+  test("添加目录（中文/空格路径）→ 子集化 → 结果面板", async () => {
+    const fontRoot = makeTestFonts();
     const { app, page } = await launchApp();
     try {
       // 通过 e2e 钩子确定性添加（绕过系统文件对话框）
       await page.evaluate(async root => {
         await window.__e2e!.addPaths([root]);
-      }, imageRoot);
+      }, fontRoot);
 
       await expect(page.locator(".file-row").first()).toBeVisible({ timeout: 15_000 });
       const rowCount = await page.locator(".file-row").count();
       expect(rowCount).toBeGreaterThanOrEqual(2);
 
-      // 开始压缩
+      // 输入字符集
+      await page.locator(".compress-chars-input").fill("你好世界，字域引擎 GlyphCore 0123456789");
+
+      // 开始子集化
       await page.locator(".action-bar .btn-primary").click();
 
-      // 等待结果面板（真实 vips 处理）
+      // 等待结果面板（真实 subset-font WASM 处理）
       await expect(page.locator(".result-panel")).toBeVisible({ timeout: 90_000 });
-      await expect(page.locator(".result-panel h2")).toContainText("图片优化完成");
+      await expect(page.locator(".result-panel h2")).toContainText("字体子集化完成");
 
-      // 校验输出目录存在且不覆盖原图
+      // 校验输出目录存在且不覆盖源字体
       const snapshot = (await page.evaluate(() => window.__e2e!.getSnapshot())) as {
         summary: { success: number; outputDir: string };
       };
       expect(snapshot.summary.success).toBeGreaterThanOrEqual(2);
       expect(existsSync(snapshot.summary.outputDir)).toBe(true);
       expect(readdirSync(snapshot.summary.outputDir).length).toBeGreaterThan(0);
-      // 原图仍在
-      expect(readdirSync(imageRoot).length).toBeGreaterThan(0);
+      // 源字体仍在
+      expect(readdirSync(fontRoot).length).toBeGreaterThan(0);
 
       // 关闭结果面板
       await page.locator(".result-footer .btn-primary").click();
@@ -65,8 +68,8 @@ test.describe("瞬图优化桌面端", () => {
       await page.locator(".titlebar-nav button", { hasText: "关于" }).click();
       await expect(page.locator(".page h1")).toContainText("关于");
       await page.locator(".titlebar-nav button", { hasText: "历史" }).click();
-      await expect(page.locator(".page h1")).toContainText("历史优化记录");
-      await page.locator(".titlebar-nav button", { hasText: "压缩" }).click();
+      await expect(page.locator(".page h1")).toContainText("历史转换记录");
+      await page.locator(".titlebar-nav button", { hasText: "子集化" }).click();
       await expect(page.locator(".compress-drop-empty, .compress-file-list").first()).toBeVisible();
     } finally {
       await app.close();

@@ -1,26 +1,16 @@
 /**
  * 设置 + 会话参数（参数面板）store。
  * - settings：持久化默认值（主进程 settings.json）
- * - params：本次会话的压缩参数，初始值取自 settings，修改不落盘
+ * - params：本次会话的子集化参数，初始值取自 settings，修改不落盘
  */
 import { create } from "zustand";
-import type {
-  OutputExt,
-  ResolvedTheme,
-  Settings,
-  ThemePref
-} from "../../../shared/ipc-types";
-
-/** 压缩模式：智能优化（自动决策）/ 高级设置（手动参数） */
-export type OptimizeMode = "smart" | "manual";
+import type { ResolvedTheme, Settings, TargetFormat, ThemePref } from "../../../shared/ipc-types";
 
 export interface SessionParams {
-  mode: OptimizeMode;
-  quality: number;
-  size: number | null;
-  ext: OutputExt | null;
-  /** 输出灰度图（仅会话级，不持久化） */
-  grayscale: boolean;
+  /** 需要保留的字符集文本（会话级，不持久化） */
+  chars: string;
+  /** 输出格式：sfnt(ttf)/woff/woff2 */
+  targetFormat: TargetFormat;
   recursive: boolean;
   preserveStructure: boolean;
   concurrency: number;
@@ -42,11 +32,8 @@ interface SettingsState {
 }
 
 const FALLBACK_PARAMS: SessionParams = {
-  mode: "smart",
-  quality: 85,
-  size: null,
-  ext: null,
-  grayscale: false,
+  chars: "",
+  targetFormat: "woff2",
   recursive: true,
   preserveStructure: true,
   concurrency: 2,
@@ -64,12 +51,8 @@ function applyThemeToDom(theme: ResolvedTheme): void {
 
 function paramsFromSettings(s: Settings): SessionParams {
   return {
-    mode: "smart",
-    quality: s.quality,
-    size: s.size,
-    ext: s.ext,
-    // 灰度仅会话级、不持久化：启动默认关闭
-    grayscale: false,
+    chars: "",
+    targetFormat: s.targetFormat,
     recursive: s.recursive,
     preserveStructure: s.preserveStructure,
     concurrency: s.concurrency,

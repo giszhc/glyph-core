@@ -5,17 +5,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { app } from "electron";
-import {
-  DEFAULT_CONCURRENCY,
-  DEFAULT_QUALITY
-} from "@giszhc/vips-thumbnail-core";
+import { DEFAULT_CONCURRENCY } from "@giszhc/glyphcore";
 import type { Settings } from "../../shared/ipc-types";
 import { validateSettingsPatch } from "../validate";
 
 export const DEFAULT_SETTINGS: Settings = {
-  quality: DEFAULT_QUALITY,
-  size: null,
-  ext: null,
+  targetFormat: "woff2",
   recursive: true,
   preserveStructure: true,
   concurrency: DEFAULT_CONCURRENCY,

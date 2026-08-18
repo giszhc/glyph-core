@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { BrowserWindow, dialog, shell } from "electron";
-import { ConfigError } from "@giszhc/vips-thumbnail-core";
+import { ConfigError } from "@giszhc/glyphcore";
 
 export class DialogService {
   constructor(private readonly getWindow: () => BrowserWindow | null) {}
