@@ -1,0 +1,707 @@
+/* ---------- 压缩模块专属样式（左：拖拽区，右：设置卡） ----------
+   设计图参考：左浅蓝渐变 + 大图标 + 双按钮；右单卡分组（图标徽章 + 标题 + 控件）。
+   与 settings.css 保持同一视觉语言：圆角 14px、毛玻璃、accent 强调色。 */
+
+/* ---------- 左：拖拽 / 文件区 ---------- */
+.compress-drop {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--list-bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.compress-drop.drag-over {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.compress-drop-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--divider);
+  flex-shrink: 0;
+}
+
+.compress-drop-toolbar .spacer {
+  flex: 1;
+}
+
+.compress-drop-toolbar-info {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* 危险操作柔和按钮（清空列表，与设置页 .btn-danger-soft 同风格，紧凑尺寸适配工具栏） */
+.btn-danger-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--danger);
+  background: rgba(212, 56, 13, 0.08);
+  border: 1px solid rgba(212, 56, 13, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.btn-danger-soft:hover:not(:disabled) {
+  background: rgba(212, 56, 13, 0.14);
+}
+
+/* 空状态：浅蓝渐变 + 居中大图标 + 双按钮 */
+.compress-drop-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 40px 32px;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 6%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 1%, transparent) 100%
+  );
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.compress-drop-icon {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 18%, transparent),
+    color-mix(in srgb, var(--accent) 6%, transparent)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  margin-bottom: 2px;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.compress-drop-icon-sparkle {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--surface-solid);
+  border: 2px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  box-shadow: var(--shadow-panel);
+}
+
+.compress-drop-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
+.compress-drop-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 380px;
+  margin: 0;
+}
+
+.compress-drop-desc .sub {
+  color: var(--text-tertiary);
+}
+
+.compress-drop-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* 空状态累计数据条（累计优化张数 / 累计节省空间） */
+.compress-drop-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-panel);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.compress-drop-stats .stat strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.compress-drop-stats .dot {
+  color: var(--text-tertiary);
+}
+
+/* 文件列表（添加文件后显示） */
+.compress-file-list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  position: relative;
+}
+
+/* 列表列标题（与 .file-row 列宽对齐；左侧对齐表头与数据；透明背景靠 border 区分） */
+.compress-file-list-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.compress-file-list-header::before {
+  /* 占位与 .file-icon 等宽 */
+  content: "";
+  width: 40px;
+  flex-shrink: 0;
+}
+
+.compress-file-list-header .col-name-head {
+  flex: 1;
+  min-width: 0;
+}
+
+.compress-file-list-header .col-size-head {
+  width: 84px;
+  text-align: left;
+}
+
+.compress-file-list-header .col-status-head {
+  width: 120px;
+  text-align: center;
+}
+
+.compress-file-list-header .col-actions-head {
+  width: 62px;
+  text-align: center;
+}
+
+/* 列表底部拖拽引导卡（已移除：整个 drop-zone 已支持拖拽上传） */
+
+/* 拖拽悬浮层 */
+.compress-drop-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.compress-drop-hint span {
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-modal);
+}
+
+/* ---------- 右：参数设置卡（与设置页同语言） ---------- */
+.compress-params {
+  width: var(--params-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--surface);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.compress-params-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 16px 18px 18px;
+}
+
+/* 每个分组：标题在上、卡片在下（与 settings-group 结构一致） */
+.compress-params-section {
+  margin-bottom: 18px;
+}
+
+.compress-params-section:last-child {
+  margin-bottom: 0;
+}
+
+/* 章节头（与设置页 .settings-group-title 同结构） */
+.compress-params-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.compress-params-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  flex-shrink: 0;
+}
+
+/* 章节图标配色变体（与设计图多色一致） */
+.compress-params-icon--green {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+.compress-params-icon--orange {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+.compress-params-icon--purple {
+  color: #8b5cf6;
+  background: color-mix(in srgb, #8b5cf6 12%, transparent);
+}
+
+.compress-params-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.1px;
+}
+
+.compress-params-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.compress-params-hint {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 10px;
+  line-height: 1.55;
+}
+
+/* 章节内容卡（与 settings-card 同语言：阴影 + 边框 + 圆角形成悬浮感） */
+.compress-params-card {
+  border-radius: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-panel);
+}
+
+.compress-params-card .compress-params-hint {
+  margin-top: 0;
+}
+
+/* ---------- 优化模式切换（智能优化 / 高级设置） ---------- */
+.compress-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.compress-mode-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--control-bg);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  transition: background 140ms ease-out, border-color 140ms ease-out;
+}
+
+.compress-mode-grid button:hover:not(:disabled):not(.active) {
+  background: var(--control-bg-hover);
+}
+
+.compress-mode-grid button.active {
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface-solid));
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.compress-mode-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--control-bg);
+  color: var(--text-secondary);
+  transition: color 140ms ease-out, background 140ms ease-out;
+}
+
+.compress-mode-grid button.active .compress-mode-icon {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.compress-mode-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.compress-mode-desc {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+}
+
+/* 智能模式说明卡 */
+.compress-smart-card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 5%, var(--surface-solid)),
+    var(--surface-solid) 60%
+  );
+}
+
+.compress-smart-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compress-smart-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.9;
+}
+
+/* ---------- 控件：滑块（与设置页 .slider 一致：渐变填充 + 白滑块蓝描边） ---------- */
+.compress-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.compress-slider-row input[type="range"] {
+  flex: 1;
+  appearance: none;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--fill, 50%),
+    var(--border) var(--fill, 50%),
+    var(--border) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.compress-slider-row input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(23, 26, 32, 0.25);
+  transition: transform 120ms ease;
+}
+
+.compress-slider-row input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+
+.compress-slider-row input[type="range"]:disabled {
+  cursor: not-allowed;
+}
+
+.compress-slider-row input[type="range"]:disabled::-webkit-slider-thumb {
+  cursor: not-allowed;
+}
+
+.compress-slider-row input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(23, 26, 32, 0.25);
+}
+
+.compress-number-input {
+  width: 60px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-solid);
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 120ms ease;
+}
+
+.compress-number-input:focus {
+  border-color: var(--accent);
+}
+
+/* ---------- 控件：尺寸预设网格（3 列） ---------- */
+.compress-size-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.compress-size-grid button {
+  padding: 7px 0;
+  font-size: 12px;
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--text-secondary);
+  transition: background 140ms ease-out, color 140ms ease-out;
+  white-space: nowrap;
+}
+
+.compress-size-grid button:hover:not(:disabled):not(.active) {
+  background: var(--control-bg-hover);
+}
+
+.compress-size-grid button.active {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* 选中按钮 hover：保持蓝色基调（亮一档），不让灰色覆盖 */
+.compress-size-grid button.active:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+/* ---------- 控件：自定义尺寸输入（带 label + 单位） ---------- */
+.compress-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 5px 8px 5px 10px;
+  background: var(--control-bg);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: border-color 120ms ease;
+}
+
+.compress-custom-row.active {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.compress-custom-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: color 120ms ease;
+}
+
+.compress-custom-row.active .compress-custom-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.compress-custom-input {
+  flex: 1;
+  width: auto;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  text-align: left;
+  padding: 5px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compress-custom-input:focus {
+  border-color: var(--accent);
+}
+
+.compress-custom-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+.compress-custom-unit {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ---------- 控件：分段控件（输出格式 / 并发数） ---------- */
+.compress-segmented {
+  display: flex;
+  background: var(--control-bg);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.compress-segmented button {
+  flex: 1;
+  padding: 6px 0;
+  font-size: 12px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  transition: background 140ms ease-out, color 140ms ease-out;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compress-segmented button:hover:not(:disabled):not(.active) {
+  background: var(--control-bg-hover);
+}
+
+/* 选中态与尺寸网格一致：蓝色实心 + 白字 */
+.compress-segmented button.active {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* 选中按钮 hover：保持蓝色基调（亮一档） */
+.compress-segmented button.active:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+/* ---------- 开关行：图标 + 标题/副标题 + toggle ---------- */
+.compress-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.compress-switch-row + .compress-switch-row {
+  border-top: 1px solid var(--divider);
+  padding-top: 12px;
+  margin-top: 2px;
+}
+
+.compress-switch-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.compress-switch-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.compress-switch-desc {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* ---------- 输出目录：单行输入 + 按钮组 ---------- */
+.compress-outdir-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.compress-outdir-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--control-bg);
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+  user-select: text;
+}
+
+/* ---------- 底部操作栏（ActionBar）微调 ---------- */
+.action-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-stats-icon {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+/* ---------- 窄屏适配：参数卡置底 ---------- */
+@media (max-width: 900px) {
+  .app-content {
+    flex-direction: column;
+  }
+  .compress-params {
+    width: 100%;
+    max-height: 50vh;
+  }
+}

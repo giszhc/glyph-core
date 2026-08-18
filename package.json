@@ -1,0 +1,29 @@
+{
+  "name": "shuntu-desktop",
+  "version": "1.2.4",
+  "private": true,
+  "description": "瞬图优化 · 桌面端",
+  "scripts": {
+    "dev": "pnpm --filter vips-thumbnail-desktop dev",
+    "build": "pnpm --filter vips-thumbnail-desktop build",
+    "package": "pnpm --filter vips-thumbnail-desktop package",
+    "dist:win": "pnpm --filter vips-thumbnail-desktop dist:win",
+    "dist:win:safe": "node scripts/dist-win-safemode.mjs",
+    "dist:mac:universal": "pnpm --filter vips-thumbnail-desktop dist:mac:universal",
+    "dist:mac:arm64": "pnpm --filter vips-thumbnail-desktop dist:mac:arm64",
+    "dist:mac:x64": "pnpm --filter vips-thumbnail-desktop dist:mac:x64",
+    "release:docs": "node scripts/copy-installers-to-docs.mjs",
+    "publish:application": "node scripts/publish-to-github-release.mjs",
+    "typecheck": "pnpm --filter @giszhc/vips-thumbnail-core typecheck && pnpm --filter vips-thumbnail-desktop typecheck",
+    "test": "pnpm --filter @giszhc/vips-thumbnail-core test && pnpm --filter vips-thumbnail-desktop test",
+    "postinstall": "node scripts/patch-electron-builder.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": {
+    "name": "giszhc",
+    "email": "shuntool@163.com"
+  },
+  "license": "MIT"
+}

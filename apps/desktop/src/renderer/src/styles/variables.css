@@ -1,0 +1,107 @@
+/* 主题变量：亮色 / 暗色两套，严格遵循需求 §9 色彩规范 */
+:root,
+:root[data-theme="light"] {
+  /* 背景与表面 */
+  --bg: #eef1f5;
+  --bg-gradient: linear-gradient(180deg, #f2f5f9 0%, #e9edf3 100%);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-solid: #ffffff;
+  --surface-weak: rgba(255, 255, 255, 0.55);
+  --list-bg: rgba(255, 255, 255, 0.62);
+  --row-hover: rgba(22, 119, 255, 0.06);
+  --row-selected: rgba(22, 119, 255, 0.1);
+
+  /* 文本 */
+  --text: #171a20;
+  --text-secondary: #5a6270;
+  --text-tertiary: #8a92a0;
+  --text-on-accent: #ffffff;
+
+  /* 强调与状态 */
+  --accent: #1677ff;
+  --accent-hover: #3c8dff;
+  --accent-active: #0e63d8;
+  --success: #1e9b62;
+  --danger: #d4380d;
+  --warning: #d48806;
+
+  /* 边框与分隔 */
+  --border: rgba(23, 26, 32, 0.1);
+  --border-strong: rgba(23, 26, 32, 0.16);
+  --divider: rgba(23, 26, 32, 0.07);
+
+  /* 阴影 */
+  --shadow-panel: 0 1px 2px rgba(23, 26, 32, 0.04), 0 8px 24px rgba(23, 26, 32, 0.08);
+  --shadow-modal: 0 4px 12px rgba(23, 26, 32, 0.1), 0 16px 48px rgba(23, 26, 32, 0.18);
+
+  /* 毛玻璃 */
+  --glass-blur: blur(24px) saturate(145%);
+
+  /* 控件 */
+  --control-bg: rgba(23, 26, 32, 0.05);
+  --control-bg-hover: rgba(23, 26, 32, 0.08);
+  --control-radius: 8px;
+  --panel-radius: 12px;
+
+  /* 尺寸 */
+  --titlebar-height: 44px;
+  --statusbar-height: 64px;
+  --params-width: 400px;
+  --row-height: 64px;
+
+  /* 字体 */
+  --font-family:
+    "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC",
+    system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+}
+
+:root[data-theme="dark"] {
+  --bg: #111418;
+  --bg-gradient: linear-gradient(180deg, #14181d 0%, #0f1216 100%);
+  --surface: rgba(26, 30, 36, 0.78);
+  --surface-solid: #1a1e24;
+  --surface-weak: rgba(26, 30, 36, 0.55);
+  --list-bg: rgba(30, 34, 41, 0.62);
+  --row-hover: rgba(64, 140, 255, 0.09);
+  --row-selected: rgba(64, 140, 255, 0.14);
+
+  --text: #e8eaee;
+  --text-secondary: #a3aab6;
+  --text-tertiary: #6e7683;
+  --text-on-accent: #ffffff;
+
+  --accent: #408cff;
+  --accent-hover: #5e9fff;
+  --accent-active: #2f76e0;
+  --success: #34b578;
+  --danger: #ff6b4a;
+  --warning: #e8a33d;
+
+  --border: rgba(232, 234, 238, 0.1);
+  --border-strong: rgba(232, 234, 238, 0.16);
+  --divider: rgba(232, 234, 238, 0.07);
+
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 4px 12px rgba(0, 0, 0, 0.3), 0 16px 48px rgba(0, 0, 0, 0.5);
+
+  --control-bg: rgba(232, 234, 238, 0.07);
+  --control-bg-hover: rgba(232, 234, 238, 0.11);
+}
+
+/* 减少透明度偏好：毛玻璃退化为实色 */
+:root[data-reduced-transparency="true"] {
+  --surface: var(--surface-solid);
+  --surface-weak: var(--surface-solid);
+  --list-bg: var(--surface-solid);
+  --glass-blur: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

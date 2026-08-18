@@ -1,0 +1,59 @@
+# 依赖
+node_modules/
+
+# 构建产物
+apps/desktop/out/
+apps/desktop/release/
+apps/desktop/release-*/
+apps/desktop/dist-*/
+apps/desktop/*.tsbuildinfo
+dist/
+.electron-dist/
+
+# 测试产物
+apps/desktop/test-results/
+apps/desktop/playwright-report/
+coverage/
+
+# 运行日志
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+
+# 本地工作数据：整体忽略，但 memory/（项目记忆，跨电脑同步）除外
+.workbuddy/*
+!.workbuddy/memory/
+!.workbuddy/memory/**
+
+# 本地调试残留
+killtest.mjs
+procs.txt
+scripts/cdp-diag.cjs
+apps/desktop/out.bak.*/
+# GitHub API 验证临时文件（curl -o 落盘后忘记清理）
+assets.json
+rel-check.json
+rel-final.json
+upload-result.json
+_ua-test.mjs
+
+# 安装包（托管在 Gitee，不再入库 docs/）
+docs/*.exe
+docs/*.dmg
+
+# SMTP 授权码（用户反馈功能，勿提交到公开仓库）
+apps/desktop/feedback.secret.json
+# 邮件模板预览（本地查看用）
+apps/desktop/feedback-preview.html
+
+# GitHub 发布 Token（publish-to-github-release.mjs 读取，勿提交到公开仓库）
+scripts/.github-token
+
+# 旧 Gitee 发布脚本（已废弃，物理文件待锁释放后删除）
+scripts/publish-application-to-gitee.mjs

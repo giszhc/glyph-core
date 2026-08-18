@@ -1,0 +1,318 @@
+/* ---------- 关于页：左侧图标渐变 + 右侧详情（与设置页同风格） ---------- */
+.about-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 16px;
+  user-select: text;
+}
+
+.about-main {
+  display: flex;
+  gap: 24px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 左侧：系统图标 + 主题色渐变 */
+.about-left {
+  flex: 0 0 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-active) 100%);
+  border-radius: 20px;
+  padding: 48px 40px;
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-panel);
+  text-align: center;
+}
+
+.about-app-icon {
+  width: 120px;
+  height: 120px;
+  border-radius: 26px;
+  background: #fff;
+  padding: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  -webkit-user-drag: none;
+}
+
+.about-app-name {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-on-accent);
+  margin: 0;
+}
+
+.about-app-version {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 5px 14px;
+  border-radius: 20px;
+}
+
+/* 左侧「检查更新」按钮（渐变底上用白色半透明按钮） */
+.about-check-update {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--accent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.about-check-update:hover {
+  background: #fff;
+}
+.about-check-update:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.about-check-update .spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.about-app-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* 右侧：与设置页同风格的分组卡片 */
+.about-right {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+/* 卡片之间统一 20px 间距（margin 方式，避免 gap/margin 叠加混乱） */
+.page .about-right .settings-group {
+  margin-bottom: 20px;
+}
+
+/* 特别感谢贴到右栏底部（flex 自然流，无定位） */
+.page .about-right .about-thanks {
+  margin-top: auto;
+  margin-bottom: 0;
+}
+
+/* 卡片内容内边距（功能卡网格 / 描述文字）
+   需用 .page .about-right 前缀提到 0,3,0 特异性，
+   覆盖 .page .settings-card 的 padding: 6px 0（0,2,0），否则底部内边距丢失。 */
+.page .about-right .about-card-pad {
+  padding: 16px 18px 18px;
+}
+
+.about-section-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0 0 14px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* 功能特性卡片（图标在左，标题+描述在右） */
+.about-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.about-feature-card {
+  border-radius: 10px;
+  background: var(--surface-weak);
+  border: 1px solid var(--border);
+  padding: 14px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-feature-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.about-feature-card--blue .about-feature-icon {
+  color: #1677ff;
+  background: rgba(22, 119, 255, 0.1);
+}
+
+.about-feature-card--purple .about-feature-icon {
+  color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.1);
+}
+
+.about-feature-card--orange .about-feature-icon {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.about-feature-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.about-feature-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.about-feature-desc {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+}
+
+/* 版本信息行的右侧值 */
+.about-info-value {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.about-info-value--link a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.about-info-value--link a:hover {
+  text-decoration: underline;
+}
+
+/* 底部 */
+.about-footer {
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  padding: 16px 0 4px;
+}
+
+/* ---------- 用户反馈表单 ---------- */
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.feedback-form .about-section-desc {
+  margin-bottom: 0;
+}
+
+.feedback-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feedback-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.feedback-label em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.feedback-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--control-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.feedback-input:hover {
+  background: var(--control-bg-hover);
+}
+
+.feedback-input:focus {
+  border-color: var(--accent);
+  background: var(--surface-solid);
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+}
+
+.feedback-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.feedback-textarea {
+  resize: vertical;
+  min-height: 108px;
+  line-height: 1.7;
+}
+
+.feedback-count {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: -2px;
+}
+
+.feedback-error {
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.feedback-field--error .feedback-input {
+  border-color: var(--danger);
+}
+
+.feedback-submit {
+  align-self: flex-start;
+}
+
+/* 窄窗口适配：单列堆叠 */
+@media (max-width: 780px) {
+  .about-main {
+    flex-direction: column;
+  }
+
+  .about-left {
+    flex: none;
+    padding: 36px 24px;
+  }
+
+  .about-app-icon {
+    width: 96px;
+    height: 96px;
+  }
+
+  .about-feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
