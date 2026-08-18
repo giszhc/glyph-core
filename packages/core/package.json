@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "subset-font": "^2.5.0"
+    "subset-font": "^2.5.0",
+    "fontverter": "^2.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

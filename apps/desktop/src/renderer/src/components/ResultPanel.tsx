@@ -44,7 +44,7 @@ export function ResultPanel(): React.JSX.Element | null {
       <div className="result-panel result-panel--v11" onClick={e => e.stopPropagation()}>
         <div className="result-header">
           <CheckCircle2 size={20} color="var(--success)" />
-          <h2>字体子集化完成</h2>
+          <h2>字体处理完成</h2>
           <button type="button" className="compare-close" onClick={closeResult}>
             <X size={16} />
           </button>
@@ -63,7 +63,9 @@ export function ResultPanel(): React.JSX.Element | null {
           </div>
           <div className="result-hero-metric">
             <div className="k">保留字符</div>
-            <div className="v">{charCount ?? "—"}</div>
+            <div className="v">
+              {charCount === undefined ? "—" : charCount === 0 ? "完整字体" : charCount}
+            </div>
           </div>
         </div>
 
@@ -94,7 +96,7 @@ export function ResultPanel(): React.JSX.Element | null {
           </div>
           <div className="result-item">
             <div className="k">输出目录</div>
-            <div className="v" title={summary.outputDir} style={{ fontSize: 12 }}>
+            <div className="v" title={summary.outputDir} style={{ fontSize: 'var(--fs-100)' }}>
               {summary.outputDir}
             </div>
           </div>

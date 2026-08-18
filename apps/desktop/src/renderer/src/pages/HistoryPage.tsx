@@ -94,7 +94,7 @@ export function HistoryPage(): React.JSX.Element {
       <div className="history-page">
         <header className="settings-header history-header">
           <h1>历史转换记录</h1>
-          <p className="subtitle">回顾每次子集化的收益，掌握字体资产的变化</p>
+          <p className="subtitle">回顾每次字体处理的收益，掌握字体资产的变化</p>
           {records.length > 0 && (
             <button
               type="button"
@@ -140,7 +140,7 @@ export function HistoryPage(): React.JSX.Element {
               <History size={32} />
             </div>
             <h3>还没有转换记录</h3>
-            <p>完成一次字体子集化后，结果会展示在这里</p>
+            <p>完成一次字体处理后，结果会展示在这里</p>
           </div>
         ) : (
           <div className="history-list">{records.map(renderRecord)}</div>

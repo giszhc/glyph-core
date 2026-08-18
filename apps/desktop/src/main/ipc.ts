@@ -52,6 +52,7 @@ export function sendToAll(channel: string, payload: unknown): void {
 export function registerIpc(services: Services): void {
   // ---- 对话框 ----
   ipcMain.handle(IPC.dialogOpenFiles, () => services.dialog.openFiles());
+  ipcMain.handle(IPC.dialogOpenTextFile, () => services.dialog.openTextFile());
   ipcMain.handle(IPC.dialogOpenDirectory, () => services.dialog.openDirectory());
   ipcMain.handle(IPC.dialogPickOutputDir, () =>
     services.dialog.pickOutputDirectory()

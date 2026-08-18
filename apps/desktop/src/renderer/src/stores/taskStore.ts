@@ -37,7 +37,7 @@ interface TaskState {
 
 /** 为历史记录生成人类可读的任务名 */
 function buildTaskName(entries: FileEntry[]): string {
-  if (entries.length === 0) return "字体子集化";
+  if (entries.length === 0) return "字体处理";
   if (entries.length === 1) {
     const entry = entries[0];
     if (entry.fromDir) {
@@ -52,7 +52,7 @@ function buildTaskName(entries: FileEntry[]): string {
     const dirName = root.split(/[\\/]/).filter(Boolean).pop() ?? root;
     return `${dirName}（${entries.length} 个字体）`;
   }
-  return `字体子集化（${entries.length} 个字体）`;
+  return `字体处理（${entries.length} 个字体）`;
 }
 
 export const useTaskStore = create<TaskState>((set, get) => ({
@@ -74,12 +74,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       return;
     }
 
-    // 组装任务请求
+    // 组装任务请求（字符集可留空：留空则直接转换整个字体）
     const { params } = useSettingsStore.getState();
-    if (!params.chars.trim()) {
-      ui.toast("请先输入或导入需要保留的字符集文本", "error");
-      return;
-    }
     const request = {
       entries: files.entries,
       name: buildTaskName(files.entries),

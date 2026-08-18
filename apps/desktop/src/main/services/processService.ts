@@ -76,7 +76,7 @@ export class ProcessService {
   async start(request: TaskStartRequest): Promise<{ taskId: string }> {
     logInfo(
       "task",
-      `start 请求：files=${request.entries.length} mode=${request.mode} concurrency=${request.concurrency} targetFormat=${request.targetFormat} outputDir=${request.outputDir ?? "(源目录/subset)"} chars=${request.chars.length} 字 name=${request.name ?? "字体子集化"}`
+      `start 请求：files=${request.entries.length} mode=${request.mode} concurrency=${request.concurrency} targetFormat=${request.targetFormat} outputDir=${request.outputDir ?? "(源目录/subset)"} chars=${request.chars.length} 字 name=${request.name ?? "字体处理"}`
     );
     if (this.running) {
       throw new ConfigError("已有任务进行中，请先取消或等待完成");
@@ -85,7 +85,7 @@ export class ProcessService {
     const taskId = `task-${++this.taskCounter}`;
     const startedAt = Date.now();
     const { chars, targetFormat } = request;
-    const taskName = request.name?.trim() || "字体子集化";
+    const taskName = request.name?.trim() || "字体处理";
     const outExt = TARGET_FORMAT_MAP[targetFormat];
     // 字符数（去重后）用于结果展示
     const charCount = countUniqueChars(chars);

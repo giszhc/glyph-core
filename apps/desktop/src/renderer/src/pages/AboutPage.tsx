@@ -163,7 +163,7 @@ export function AboutPage(): React.JSX.Element {
         </div>
 
         <footer className="about-footer">
-          字域引擎 v{version || "1.0.0"} ｜ 版权所有 © 2026 giszhc ｜ 让字体子集化更简单、更安全、更高效
+          字域引擎 v{version || "1.0.0"} ｜ 版权所有 © 2026 giszhc ｜ 让字体处理更简单、更安全、更高效
         </footer>
       </div>
     </div>

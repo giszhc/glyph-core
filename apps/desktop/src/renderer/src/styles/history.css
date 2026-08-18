@@ -21,7 +21,7 @@
   gap: 6px;
   padding: 7px 14px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--fs-100);
   font-weight: 500;
   color: var(--text-secondary);
   background: var(--control-bg);
@@ -85,12 +85,12 @@
 }
 
 .history-stat .k {
-  font-size: 11px;
+  font-size: var(--fs-100);
   color: var(--text-tertiary);
 }
 
 .history-stat .v {
-  font-size: 22px;
+  font-size: var(--fs-600);
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -120,7 +120,7 @@
 }
 
 .history-name {
-  font-size: 13px;
+  font-size: var(--fs-200);
   font-weight: 600;
   color: var(--text);
   overflow: hidden;
@@ -132,7 +132,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: var(--fs-100);
   color: var(--text-tertiary);
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
@@ -143,7 +143,7 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--fs-200);
   font-variant-numeric: tabular-nums;
 }
 
@@ -211,14 +211,14 @@
 }
 
 .history-empty h3 {
-  font-size: 14px;
+  font-size: var(--fs-300);
   font-weight: 600;
   color: var(--text);
   margin: 0;
 }
 
 .history-empty p {
-  font-size: 12px;
+  font-size: var(--fs-100);
   margin: 0;
 }
 

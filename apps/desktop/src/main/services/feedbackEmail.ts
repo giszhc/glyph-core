@@ -140,7 +140,7 @@ export function buildFeedbackEmailHtml(
             <div style="color:#94a3b8;font-size:13px;text-align:center;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;">
               字域引擎 © 2026 giszhc ·
               <a href="${FEEDBACK_SITE_URL}" style="color:#4f46e5;text-decoration:underline;">官方网站</a>
-              · 让字体子集化更简单、更安全、更高效
+              · 让字体处理更简单、更安全、更高效
             </div>
           </td>
         </tr>

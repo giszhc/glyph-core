@@ -44,11 +44,11 @@ export function SettingsPage(): React.JSX.Element {
         <p className="subtitle">自定义字域引擎的行为与外观</p>
       </header>
 
-      {/* 默认子集化参数 */}
+      {/* 默认字体处理参数 */}
       <section className="settings-group">
         <h2 className="settings-group-title">
           <span className="group-icon"><Gift size={16} /></span>
-          默认子集化参数
+          默认字体处理参数
         </h2>
         <div className="settings-card">
           {/* 默认输出格式：Segmented */}

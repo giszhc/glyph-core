@@ -24,6 +24,7 @@ const api: AppApi = {
   platform: process.platform,
 
   openFiles: () => ipcRenderer.invoke(IPC.dialogOpenFiles),
+  openTextFile: () => ipcRenderer.invoke(IPC.dialogOpenTextFile),
   openDirectory: () => ipcRenderer.invoke(IPC.dialogOpenDirectory),
   pickOutputDirectory: () => ipcRenderer.invoke(IPC.dialogPickOutputDir),
 

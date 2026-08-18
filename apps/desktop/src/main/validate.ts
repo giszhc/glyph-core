@@ -52,13 +52,10 @@ export function validateScanRequest(raw: unknown): ScanRequest {
   return { paths, recursive: request.recursive === true };
 }
 
-/** 校验字符集文本：去空白、限制长度 */
+/** 校验字符集文本：去空白、限制长度。允许为空（空 = 转换整个字体，不做子集化） */
 export function validateChars(raw: unknown): string {
   if (typeof raw !== "string") throw new ConfigError("字符集内容无效");
   const chars = raw.trim();
-  if (chars.length === 0) {
-    throw new ConfigError("请先输入或导入需要保留的字符集文本");
-  }
   if (chars.length > MAX_CHARS_LENGTH) {
     throw new ConfigError(`字符集文本过长（最多 ${MAX_CHARS_LENGTH} 字）`);
   }

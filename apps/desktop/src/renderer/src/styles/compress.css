@@ -33,29 +33,63 @@
 }
 
 .compress-drop-toolbar-info {
-  font-size: 12px;
+  font-size: var(--fs-100);
   color: var(--text-secondary);
   white-space: nowrap;
 }
 
-/* 危险操作柔和按钮（清空列表，与设置页 .btn-danger-soft 同风格，紧凑尺寸适配工具栏） */
+/* 柔和语义按钮组（与设置页 .page .btn-danger-soft 保持同一结构） */
+.btn-primary-soft,
+.btn-warning-soft,
 .btn-danger-soft {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--danger);
-  background: rgba(212, 56, 13, 0.08);
-  border: 1px solid rgba(212, 56, 13, 0.3);
+  padding: 8px 12px;
+  font-size: var(--fs-100);
+  font-weight: 600;
   border-radius: 8px;
   cursor: pointer;
   transition: background 140ms ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-primary-soft {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.btn-primary-soft:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.btn-warning-soft {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 50%, transparent);
+}
+
+.btn-warning-soft:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+}
+
+.btn-danger-soft {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
 }
 
 .btn-danger-soft:hover:not(:disabled) {
-  background: rgba(212, 56, 13, 0.14);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.btn-primary-soft:disabled,
+.btn-warning-soft:disabled,
+.btn-danger-soft:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* 空状态：浅蓝渐变 + 居中大图标 + 双按钮 */
@@ -112,7 +146,7 @@
 }
 
 .compress-drop-title {
-  font-size: 16px;
+  font-size: var(--fs-400);
   font-weight: 600;
   color: var(--text);
   margin: 0;
@@ -120,7 +154,7 @@
 }
 
 .compress-drop-desc {
-  font-size: 13px;
+  font-size: var(--fs-200);
   color: var(--text-secondary);
   line-height: 1.7;
   max-width: 380px;
@@ -147,7 +181,7 @@
   background: var(--surface-solid);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-panel);
-  font-size: 12px;
+  font-size: var(--fs-100);
   color: var(--text-secondary);
 }
 
@@ -174,7 +208,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  font-size: 12px;
+  font-size: var(--fs-100);
   font-weight: 500;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border);
@@ -228,7 +262,7 @@
   border-radius: 10px;
   background: var(--accent);
   color: var(--text-on-accent);
-  font-size: 14px;
+  font-size: var(--fs-300);
   font-weight: 600;
   box-shadow: var(--shadow-modal);
 }
@@ -268,7 +302,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--fs-200);
   font-weight: 600;
   color: var(--text);
   margin-bottom: 10px;
@@ -303,14 +337,14 @@
 .compress-params-label {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--fs-200);
   font-weight: 600;
   color: var(--text);
   letter-spacing: 0.1px;
 }
 
 .compress-params-value {
-  font-size: 13px;
+  font-size: var(--fs-200);
   font-weight: 500;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -318,7 +352,7 @@
 }
 
 .compress-params-hint {
-  font-size: 11px;
+  font-size: var(--fs-100);
   color: var(--text-tertiary);
   margin-top: 10px;
   line-height: 1.55;
@@ -338,6 +372,68 @@
 
 .compress-params-card .compress-params-hint {
   margin-top: 0;
+}
+
+/* 字符集输入框：补齐专属样式（此前依赖浏览器默认 textarea，与设计系统不一致） */
+.compress-chars-input {
+  width: 100%;
+  min-height: 124px;
+  resize: vertical;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: var(--fs-200);
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.compress-chars-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.compress-chars-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.compress-chars-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 「可选」徽标：标识非必填项 */
+.compress-params-optional {
+  flex-shrink: 0;
+  font-size: var(--fs-100);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+/* 字符集实时统计：已输入 → 去重后字形 */
+.compress-chars-stat {
+  font-size: var(--fs-100);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.compress-chars-stat b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.compress-chars-stat--empty {
+  color: var(--text-tertiary);
 }
 
 /* ---------- 优化模式切换（智能优化 / 高级设置） ---------- */
@@ -388,14 +484,14 @@
 }
 
 .compress-mode-name {
-  font-size: 13px;
+  font-size: var(--fs-200);
   font-weight: 600;
   color: var(--text);
   margin-top: 2px;
 }
 
 .compress-mode-desc {
-  font-size: 11px;
+  font-size: var(--fs-100);
   color: var(--text-tertiary);
   line-height: 1.4;
 }
@@ -410,7 +506,7 @@
 }
 
 .compress-smart-title {
-  font-size: 13px;
+  font-size: var(--fs-200);
   font-weight: 700;
   color: var(--accent);
   display: flex;
@@ -421,7 +517,7 @@
 .compress-smart-list {
   margin: 0;
   padding-left: 16px;
-  font-size: 12px;
+  font-size: var(--fs-100);
   color: var(--text-secondary);
   line-height: 1.9;
 }
@@ -489,7 +585,7 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-solid);
-  font-size: 12px;
+  font-size: var(--fs-100);
   text-align: center;
   outline: none;
   font-variant-numeric: tabular-nums;
@@ -509,7 +605,7 @@
 
 .compress-size-grid button {
   padding: 7px 0;
-  font-size: 12px;
+  font-size: var(--fs-100);
   border-radius: 6px;
   background: var(--control-bg);
   color: var(--text-secondary);
@@ -552,7 +648,7 @@
 }
 
 .compress-custom-label {
-  font-size: 12px;
+  font-size: var(--fs-100);
   color: var(--text-secondary);
   white-space: nowrap;
   transition: color 120ms ease;
@@ -583,7 +679,7 @@
 }
 
 .compress-custom-unit {
-  font-size: 12px;
+  font-size: var(--fs-100);
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -600,7 +696,7 @@
 .compress-segmented button {
   flex: 1;
   padding: 6px 0;
-  font-size: 12px;
+  font-size: var(--fs-100);
   border-radius: 6px;
   color: var(--text-secondary);
   transition: background 140ms ease-out, color 140ms ease-out;
@@ -646,14 +742,14 @@
 }
 
 .compress-switch-title {
-  font-size: 13px;
+  font-size: var(--fs-200);
   font-weight: 600;
   color: var(--text);
   line-height: 1.4;
 }
 
 .compress-switch-desc {
-  font-size: 11px;
+  font-size: var(--fs-100);
   color: var(--text-tertiary);
   margin-top: 2px;
   line-height: 1.4;
@@ -664,6 +760,21 @@
   display: flex;
   gap: 6px;
   align-items: center;
+  flex-wrap: nowrap;
+}
+
+/* 字符集操作按钮行：flex 等宽撑满剩余空间 */
+.compress-chars-actions {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  margin-top: 8px;
+}
+
+.compress-chars-actions > button {
+  flex: 1 1 0;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .compress-outdir-input {
@@ -673,7 +784,7 @@
   border: 1px solid var(--border);
   border-radius: 7px;
   background: var(--control-bg);
-  font-size: 12px;
+  font-size: var(--fs-100);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;

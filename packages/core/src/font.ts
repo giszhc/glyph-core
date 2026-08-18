@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import subsetFont from "subset-font";
+import fontverter from "fontverter";
 import { ConfigError } from "./errors.js";
 import type { TargetFormat } from "./types.js";
 
@@ -40,17 +41,29 @@ export async function subsetFontToFile(
     );
   }
 
-  if (text.length > MAX_CHARS_LENGTH) {
-    throw new ConfigError(`字符集文本过长（最多 ${MAX_CHARS_LENGTH} 字）`);
-  }
-
+  const chars = text.trim();
   let outputBuffer: Buffer;
-  try {
-    outputBuffer = await subsetFont(inputBuffer, text, { targetFormat });
-  } catch (error) {
-    throw new ConfigError(
-      `字体子集化失败：${error instanceof Error ? error.message : String(error)}`
-    );
+
+  if (chars.length === 0) {
+    // 字符集留空：直接把整个字体转换到目标格式（不做子集化）
+    try {
+      outputBuffer = await fontverter.convert(inputBuffer, targetFormat);
+    } catch (error) {
+      throw new ConfigError(
+        `字体转换失败：${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+  } else {
+    if (chars.length > MAX_CHARS_LENGTH) {
+      throw new ConfigError(`字符集文本过长（最多 ${MAX_CHARS_LENGTH} 字）`);
+    }
+    try {
+      outputBuffer = await subsetFont(inputBuffer, chars, { targetFormat });
+    } catch (error) {
+      throw new ConfigError(
+        `字体子集化失败：${error instanceof Error ? error.message : String(error)}`
+      );
+    }
   }
 
   try {

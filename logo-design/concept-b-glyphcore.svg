@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>字域引擎 GlyphCore — 字形内核</title>
+  <defs>
+    <linearGradient id="b-bg" x1="60" y1="40" x2="452" y2="472" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="b-g" x1="136" y1="136" x2="376" y2="376" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- squircle tile -->
+  <path d="M256 28C142 28 87 28 54.5 60.5C22 93 22 148 22 256C22 364 22 419 54.5 451.5C87 484 142 484 256 484C370 484 425 484 457.5 451.5C490 419 490 364 490 256C490 148 490 93 457.5 60.5C425 28 370 28 256 28Z" fill="url(#b-bg)"/>
+
+  <!-- G 字形（开口环 + 横 spur） -->
+  <path d="M341 171 A120 120 0 1 0 341 341" fill="none" stroke="url(#b-g)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M376 256 H296 V300" fill="none" stroke="url(#b-g)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 内核 -->
+  <circle cx="256" cy="256" r="26" fill="url(#b-g)"/>
+
+  <!-- 引擎轨道节点 -->
+  <circle cx="256" cy="86" r="10" fill="#22D3EE"/>
+  <circle cx="426" cy="256" r="10" fill="#818CF8"/>
+  <circle cx="256" cy="426" r="10" fill="#22D3EE"/>
+  <circle cx="86" cy="256" r="10" fill="#818CF8"/>
+</svg>

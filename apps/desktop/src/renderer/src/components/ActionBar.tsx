@@ -78,7 +78,7 @@ export function ActionBar(): React.JSX.Element {
             disabled={entries.length === 0 || scanning}
             onClick={() => void start()}
           >
-            <Play size={15} /> 开始子集化
+            <Play size={15} /> 开始处理
           </button>
         )}
       </div>

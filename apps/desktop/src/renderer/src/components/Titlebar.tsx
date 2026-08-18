@@ -7,7 +7,7 @@ import { useUiStore, type Page } from "../stores/uiStore";
 import appIcon from "../assets/app-icon.png";
 
 const NAV: Array<{ page: Page; label: string }> = [
-  { page: "main", label: "子集化" },
+  { page: "main", label: "字体处理" },
   { page: "history", label: "历史" },
   { page: "settings", label: "设置" },
   { page: "about", label: "关于" }

@@ -7,6 +7,7 @@
  * 会话级参数，默认值来自设置页；任务运行中禁用。
  */
 import {
+  BookOpen,
   Cpu,
   FileType2,
   FolderOutput,
@@ -20,6 +21,7 @@ import { useSettingsStore } from "../stores/settingsStore";
 import { useTaskStore } from "../stores/taskStore";
 import { useUiStore } from "../stores/uiStore";
 import { SegmentedControl } from "./SegmentedControl";
+import { DEFAULT_CHARS } from "../assets/defaultChars";
 import "../styles/compress.css";
 
 const FORMAT_OPTIONS: Array<{ label: string; value: "sfnt" | "woff" | "woff2" }> = [
@@ -34,9 +36,14 @@ export function ParamsPanel(): React.JSX.Element {
   const running = useTaskStore(s => s.running);
   const [importing, setImporting] = useState(false);
 
+  // 字符集实时统计：已输入字符数 → 去重后字形数（空白不计入字形）
+  const inputChars = params.chars.replace(/\s+/g, "");
+  const inputCount = inputChars.length;
+  const uniqueCount = new Set(Array.from(inputChars)).size;
+
   const importCharsFile = async (): Promise<void> => {
     if (running || importing) return;
-    const paths = await window.app.openFiles();
+    const paths = await window.app.openTextFile();
     if (paths.length === 0) return;
     setImporting(true);
     try {
@@ -62,32 +69,47 @@ export function ParamsPanel(): React.JSX.Element {
               <TextCursorInput size={15} />
             </span>
             <span className="compress-params-label">字符集</span>
-            <span className="compress-params-value">
-              {params.chars.trim() ? `${[...new Set(params.chars)].length} 字` : "未输入"}
-            </span>
+            <span className="compress-params-optional">可选</span>
           </div>
           <div className="compress-params-card">
             <textarea
               className="compress-chars-input"
-              placeholder={"粘贴需要保留的字符文本，例如：\n你好世界，字域引擎！\n或点击下方按钮导入 .txt 文件"}
+              placeholder={"（可选）粘贴需要保留的字符文本，例如：\n你好世界，字域引擎！\n留空则直接转换整个字体\n或点击下方按钮导入 .txt 文件"}
               value={params.chars}
               disabled={running}
               onChange={e => setParam("chars", e.target.value)}
               rows={6}
             />
-            <div className="compress-outdir-row" style={{ marginTop: 8 }}>
+            {inputCount > 0 ? (
+              <div className="compress-chars-stat">
+                已输入 <b>{inputCount}</b> 个字符 → 去重后 <b>{uniqueCount}</b> 个字形
+              </div>
+            ) : (
+              <div className="compress-chars-stat compress-chars-stat--empty">
+                未输入字符 · 留空将直接转换整个字体
+              </div>
+            )}
+            <div className="compress-chars-actions">
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn-primary-soft"
                 disabled={running || importing}
                 onClick={() => void importCharsFile()}
               >
                 <Upload size={14} /> 导入 .txt
               </button>
+              <button
+                type="button"
+                className="btn-warning-soft"
+                disabled={running || params.chars === DEFAULT_CHARS}
+                onClick={() => setParam("chars", DEFAULT_CHARS)}
+              >
+                <BookOpen size={14} /> 加载常用字符
+              </button>
               {params.chars.length > 0 && (
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn-danger-soft"
                   disabled={running}
                   onClick={() => setParam("chars", "")}
                 >
@@ -96,7 +118,7 @@ export function ParamsPanel(): React.JSX.Element {
               )}
             </div>
             <div className="compress-params-hint">
-              仅保留字符集中出现的字形；自动去除重复字符。支持粘贴任意文本或导入 UTF-8 编码的 .txt。
+              可选：仅保留字符集中出现的字形；留空则直接转换整个字体。自动去除重复字符，支持粘贴任意文本或导入 UTF-8 编码的 .txt。
             </div>
           </div>
         </section>

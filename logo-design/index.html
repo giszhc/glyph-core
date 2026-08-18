@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>字域引擎 GlyphCore · Logo 设计方案</title>
+<style>
+  :root{
+    --bg:#F6F7FB; --card:#FFFFFF; --ink:#1F2330; --muted:#6B7280;
+    --line:#E6E8EF; --accent:#4F46E5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.6; padding:48px 24px 80px;
+  }
+  .wrap{max-width:1080px; margin:0 auto;}
+  header{text-align:center; margin-bottom:40px;}
+  header h1{font-size:30px; margin:0 0 8px; letter-spacing:.5px;}
+  header p{color:var(--muted); margin:0; font-size:15px;}
+  .grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:24px;
+  }
+  @media(max-width:760px){ .grid{grid-template-columns:1fr;} }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:24px; box-shadow:0 6px 24px rgba(20,24,40,.04);
+  }
+  .card h2{font-size:18px; margin:0 0 2px;}
+  .card .tag{font-size:12px; color:var(--accent); font-weight:600; letter-spacing:.5px; text-transform:uppercase;}
+  .icon{width:160px; height:160px; margin:14px auto 18px; display:block; border-radius:36px; box-shadow:0 10px 30px rgba(20,24,40,.12);}
+  .desc{font-size:14px; color:var(--muted); min-height:62px;}
+  .lockup{
+    display:flex; align-items:center; gap:12px; margin-top:18px;
+    padding-top:16px; border-top:1px dashed var(--line);
+  }
+  .lockup img{width:44px; height:44px; border-radius:10px; box-shadow:0 4px 12px rgba(20,24,40,.12);}
+  .lockup .name{font-weight:700; font-size:16px;}
+  .lockup .sub{font-size:12px; color:var(--muted);}
+  footer{text-align:center; color:var(--muted); font-size:13px; margin-top:44px;}
+  .pick{display:inline-block; margin-top:10px; font-size:13px; color:var(--accent); font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>字域引擎 GlyphCore · Logo 设计方案</h1>
+    <p>四套与「字体 / 字形 / 引擎」主题契合的应用图标概念，请从中筛选</p>
+  </header>
+
+  <div class="grid">
+
+    <div class="card">
+      <span class="tag">Concept A</span>
+      <h2>字形网格 Glyph Grid</h2>
+      <img class="icon" src="concept-a-glyphgrid.svg" alt="字形网格"/>
+      <div class="desc">两格字符方阵（字格），其中一格点亮并嵌入 G，象征「字域」中可抽取的字形。结构清晰、缩放稳定，最适合做 app 图标。</div>
+      <div class="lockup">
+        <img src="concept-a-glyphgrid.svg" alt=""/>
+        <div><div class="name">GlyphCore</div><div class="sub">字域引擎</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Concept B</span>
+      <h2>字形内核 Glyph Core</h2>
+      <img class="icon" src="concept-b-glyphcore.svg" alt="字形内核"/>
+      <div class="desc">G 字环绕内核、外圈轨道节点，呼应「引擎 / 内核」与字形生成。深色科技质感，辨识度强，适合开发者向品牌。</div>
+      <div class="lockup">
+        <img src="concept-b-glyphcore.svg" alt=""/>
+        <div><div class="name">GlyphCore</div><div class="sub">字域引擎</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Concept C</span>
+      <h2>字体双字 Type Aa</h2>
+      <img class="icon" src="concept-c-typeaa.svg" alt="字体双字"/>
+      <div class="desc">排版界通用的「Aa」符号，一眼传达「字体 / 字型」属性，最直白、最易理解，跨语言无障碍。</div>
+      <div class="lockup">
+        <img src="concept-c-typeaa.svg" alt=""/>
+        <div><div class="name">GlyphCore</div><div class="sub">字域引擎</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Concept D</span>
+      <h2>字 · 笔画 Glyph Stroke</h2>
+      <img class="icon" src="concept-d-zistrokes.svg" alt="字笔画"/>
+      <div class="desc">用笔画抽象重构汉字「字」（宝盖 + 子），末端嵌入琥珀色引擎节点，兼顾中文身份与「引擎」科技感，最具品牌专属度。</div>
+      <div class="lockup">
+        <img src="concept-d-zistrokes.svg" alt=""/>
+        <div><div class="name">GlyphCore</div><div class="sub">字域引擎</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    以上均为矢量 SVG，可无损缩放；选定后我可导出 PNG / ICO 并替换 <code>apps/desktop/build/icon.*</code> 与托盘图标。
+    <div class="pick">→ 请告诉我你倾向哪一套（A / B / C / D），或想怎么组合调整</div>
+  </footer>
+</div>
+</body>
+</html>

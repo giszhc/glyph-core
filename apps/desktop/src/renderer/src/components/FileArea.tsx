@@ -211,12 +211,12 @@ export function FileArea(): React.JSX.Element {
           <h3 className="compress-drop-title">
             {scanning
               ? `正在扫描字体…${scannedCount > 0 ? `已发现 ${scannedCount} 个` : ""}`
-              : "拖入字体开始子集化"}
+              : "拖入字体开始处理"}
           </h3>
           <p className="compress-drop-desc">
             支持 TTF / OTF / WOFF / WOFF2 格式，可拖入多个文件或整个文件夹
             <br />
-            <span className="sub">按字符集裁剪字体 · 输出独立目录 · 绝不覆盖源字体</span>
+            <span className="sub">按字符集裁剪（留空则整字体转换） · 输出独立目录 · 绝不覆盖源字体</span>
           </p>
           {!scanning && history && (history.totalCount > 0 || history.totalSaved > 0) && (
             <div className="compress-drop-stats">

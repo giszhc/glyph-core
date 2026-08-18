@@ -57,7 +57,7 @@ export interface TaskStartRequest {
   outputDir: string | null;
   mode: OutputMode;
   concurrency: number;
-  /** 任务名称（历史记录展示用；缺省时主进程回退为"字体子集化"） */
+  /** 任务名称（历史记录展示用；缺省时主进程回退为"字体处理"） */
   name?: string;
 }
 
@@ -175,6 +175,8 @@ export interface AppApi {
   readonly platform: NodeJS.Platform;
   // 对话框
   openFiles(): Promise<string[]>;
+  /** 选择字符集文本文件（导入字符集用，限定 .txt / .text） */
+  openTextFile(): Promise<string[]>;
   /** 选择文件夹（支持多选，返回所选目录数组） */
   openDirectory(): Promise<string[]>;
   pickOutputDirectory(): Promise<string | null>;
@@ -228,6 +230,7 @@ export interface AppApi {
 /** IPC channel 常量（invoke） */
 export const IPC = {
   dialogOpenFiles: "dialog:openFiles",
+  dialogOpenTextFile: "dialog:openTextFile",
   dialogOpenDirectory: "dialog:openDirectory",
   dialogPickOutputDir: "dialog:pickOutputDir",
   fsScan: "fs:scan",

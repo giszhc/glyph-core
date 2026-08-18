@@ -92,10 +92,13 @@ describe("validateChars", () => {
     expect(validateChars("  你好世界  ")).toBe("你好世界");
   });
 
-  it("拒绝空 / 全空白 / 非字符串", () => {
-    expect(() => validateChars("")).toThrow();
-    expect(() => validateChars("   ")).toThrow();
+  it("拒绝非字符串字符集", () => {
     expect(() => validateChars(42 as unknown as string)).toThrow();
+  });
+
+  it("允许空 / 全空白字符集（空 = 转换整个字体，不做子集化）", () => {
+    expect(validateChars("")).toBe("");
+    expect(validateChars("   ")).toBe("");
   });
 
   it("拒绝超长文本（>100000）", () => {
@@ -121,8 +124,8 @@ describe("validateTaskStartRequest", () => {
     expect(() => validateTaskStartRequest({ ...good, entries: [] })).toThrow();
   });
 
-  it("拒绝空字符集", () => {
-    expect(() => validateTaskStartRequest({ ...good, chars: "" })).toThrow();
+  it("接受空字符集（空 = 转换整个字体）", () => {
+    expect(() => validateTaskStartRequest({ ...good, chars: "" })).not.toThrow();
   });
 
   it("拒绝非法 targetFormat", () => {

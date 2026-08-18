@@ -73,7 +73,7 @@ const processService = new ProcessService({
     // 持久化历史记录：仅成功处理了字体才记录（全失败无记录价值）
     if (event.summary.success > 0) {
       historyService.add({
-        taskName: event.name ?? "字体子集化",
+        taskName: event.name ?? "字体处理",
         fileCount: event.summary.success,
         beforeSize: event.summary.originalTotal,
         afterSize: event.summary.compressedTotal,

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <title>字域引擎 GlyphCore — 字形网格</title>
+  <defs>
+    <linearGradient id="a-bg" x1="120" y1="80" x2="904" y2="944" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5B54F0"/>
+      <stop offset="0.5" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="a-g" x1="572" y1="560" x2="772" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- squircle tile -->
+  <path d="M512 56C284 56 174 56 109 121C44 186 44 296 44 512C44 728 44 838 109 903C174 968 284 968 512 968C740 968 850 968 915 903C980 838 980 728 980 512C980 296 980 186 915 121C850 56 740 56 512 56Z" fill="url(#a-bg)"/>
+
+  <!-- 2x2 字格 -->
+  <rect x="252" y="252" width="240" height="240" rx="52" fill="#FFFFFF" fill-opacity="0.16"/>
+  <rect x="532" y="252" width="240" height="240" rx="52" fill="#FFFFFF" fill-opacity="0.16"/>
+  <rect x="252" y="532" width="240" height="240" rx="52" fill="#FFFFFF" fill-opacity="0.16"/>
+  <rect x="532" y="532" width="240" height="240" rx="52" fill="#FFFFFF"/>
+  <text x="652" y="720" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="192" font-weight="400" stroke="url(#a-g)" stroke-width="12" paint-order="stroke" fill="url(#a-g)">G</text>
+</svg>

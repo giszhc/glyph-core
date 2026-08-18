@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>字域引擎 GlyphCore — 字 笔画</title>
+  <defs>
+    <linearGradient id="d-bg" x1="60" y1="40" x2="452" y2="472" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+
+  <!-- squircle tile -->
+  <path d="M256 28C142 28 87 28 54.5 60.5C22 93 22 148 22 256C22 364 22 419 54.5 451.5C87 484 142 484 256 484C370 484 425 484 457.5 451.5C490 419 490 364 490 256C490 148 490 93 457.5 60.5C425 28 370 28 256 28Z" fill="url(#d-bg)"/>
+
+  <!-- 抽象「字」笔画：宝盖 + 子 -->
+  <g stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M120 175 L320 175"/>
+    <path d="M220 175 L220 330"/>
+    <path d="M220 330 C220 400 300 400 300 340"/>
+  </g>
+
+  <!-- 引擎节点 -->
+  <rect x="283" y="323" width="34" height="34" rx="8" fill="#FBBF24" transform="rotate(45 300 340)"/>
+</svg>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>字域引擎 GlyphCore — 字体 Aa</title>
+  <defs>
+    <linearGradient id="c-bg" x1="60" y1="40" x2="452" y2="472" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- squircle tile -->
+  <path d="M256 28C142 28 87 28 54.5 60.5C22 93 22 148 22 256C22 364 22 419 54.5 451.5C87 484 142 484 256 484C370 484 425 484 457.5 451.5C490 419 490 364 490 256C490 148 490 93 457.5 60.5C425 28 370 28 256 28Z" fill="url(#c-bg)"/>
+
+  <!-- 字体双字 Aa -->
+  <text x="118" y="382" font-family="Arial, Helvetica, sans-serif" font-size="262" font-weight="800" fill="#FFFFFF">A</text>
+  <text x="342" y="456" font-family="Arial, Helvetica, sans-serif" font-size="132" font-weight="700" fill="#C7D2FE">a</text>
+</svg>

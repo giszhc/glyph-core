@@ -19,7 +19,7 @@ test.describe("字域引擎桌面端", () => {
     }
   });
 
-  test("添加目录（中文/空格路径）→ 子集化 → 结果面板", async () => {
+  test("添加目录（中文/空格路径）→ 字体处理 → 结果面板", async () => {
     const fontRoot = makeTestFonts();
     const { app, page } = await launchApp();
     try {
@@ -35,12 +35,12 @@ test.describe("字域引擎桌面端", () => {
       // 输入字符集
       await page.locator(".compress-chars-input").fill("你好世界，字域引擎 GlyphCore 0123456789");
 
-      // 开始子集化
+      // 开始字体处理
       await page.locator(".action-bar .btn-primary").click();
 
       // 等待结果面板（真实 subset-font WASM 处理）
       await expect(page.locator(".result-panel")).toBeVisible({ timeout: 90_000 });
-      await expect(page.locator(".result-panel h2")).toContainText("字体子集化完成");
+      await expect(page.locator(".result-panel h2")).toContainText("字体处理完成");
 
       // 校验输出目录存在且不覆盖源字体
       const snapshot = (await page.evaluate(() => window.__e2e!.getSnapshot())) as {
@@ -69,7 +69,7 @@ test.describe("字域引擎桌面端", () => {
       await expect(page.locator(".page h1")).toContainText("关于");
       await page.locator(".titlebar-nav button", { hasText: "历史" }).click();
       await expect(page.locator(".page h1")).toContainText("历史转换记录");
-      await page.locator(".titlebar-nav button", { hasText: "子集化" }).click();
+      await page.locator(".titlebar-nav button", { hasText: "字体处理" }).click();
       await expect(page.locator(".compress-drop-empty, .compress-file-list").first()).toBeVisible();
     } finally {
       await app.close();

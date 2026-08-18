@@ -54,6 +54,17 @@
     "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC",
     system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Code", Consolas, monospace;
+
+  /* 字号比例（12px 为系统最小字号下限，模块化步进，整体比例统一） */
+  --font-size-min: 12px;
+  --fs-100: 12px; /* 脚注 / 说明 / 最小字号 */
+  --fs-200: 13px; /* 标签 / 补充信息 */
+  --fs-300: 14px; /* 正文 */
+  --fs-400: 16px; /* 引导 / 次级标题 */
+  --fs-500: 18px; /* 区块标题 */
+  --fs-600: 20px; /* 标题 */
+  --fs-700: 24px; /* 大标题 */
+  --fs-800: 28px; /* 展示标题 */
 }
 
 :root[data-theme="dark"] {

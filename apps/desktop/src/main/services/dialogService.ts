@@ -13,23 +13,31 @@ export class DialogService {
     const window = this.getWindow();
     if (!window) return [];
     const result = await dialog.showOpenDialog(window, {
-      title: "选择图片",
+      title: "选择字体文件",
       properties: ["openFile", "multiSelections"],
       filters: [
         {
-          name: "图片文件",
-          extensions: [
-            "jpg",
-            "jpeg",
-            "png",
-            "webp",
-            "gif",
-            "tiff",
-            "tif",
-            "bmp",
-            "svg"
-          ]
+          name: "字体文件",
+          extensions: ["ttf", "otf", "woff", "woff2"]
+        },
+        {
+          name: "所有文件",
+          extensions: ["*"]
         }
+      ]
+    });
+    return result.canceled ? [] : result.filePaths;
+  }
+
+  async openTextFile(): Promise<string[]> {
+    const window = this.getWindow();
+    if (!window) return [];
+    const result = await dialog.showOpenDialog(window, {
+      title: "选择字符集文件",
+      properties: ["openFile"],
+      filters: [
+        { name: "文本文件", extensions: ["txt", "text"] },
+        { name: "所有文件", extensions: ["*"] }
       ]
     });
     return result.canceled ? [] : result.filePaths;
