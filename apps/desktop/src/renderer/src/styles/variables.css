@@ -17,10 +17,10 @@
   --text-tertiary: #8a92a0;
   --text-on-accent: #ffffff;
 
-  /* 强调与状态 */
-  --accent: #1677ff;
-  --accent-hover: #3c8dff;
-  --accent-active: #0e63d8;
+  /* 强调与状态（Logo 紫：#4F46E5 主紫，渐变两端取深浅） */
+  --accent: #4f46e5;
+  --accent-hover: #6366f1;
+  --accent-active: #4338ca;
   --success: #1e9b62;
   --danger: #d4380d;
   --warning: #d48806;
@@ -75,16 +75,16 @@
   --surface-weak: rgba(26, 30, 36, 0.55);
   --list-bg: rgba(30, 34, 41, 0.62);
   --row-hover: rgba(64, 140, 255, 0.09);
-  --row-selected: rgba(64, 140, 255, 0.14);
+  --row-selected: rgba(129, 140, 248, 0.16);
 
   --text: #e8eaee;
   --text-secondary: #a3aab6;
   --text-tertiary: #6e7683;
   --text-on-accent: #ffffff;
 
-  --accent: #408cff;
-  --accent-hover: #5e9fff;
-  --accent-active: #2f76e0;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-active: #6366f1;
   --success: #34b578;
   --danger: #ff6b4a;
   --warning: #e8a33d;

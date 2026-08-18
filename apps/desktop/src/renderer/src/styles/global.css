@@ -307,8 +307,8 @@ select {
 /* 文件类型色板（图片统一蓝色，文件夹黄色，其他灰色） */
 .file-icon--image {
   color: #fff;
-  background: linear-gradient(135deg, #1677ff 0%, #4096ff 100%);
-  box-shadow: 0 2px 6px rgba(22, 119, 255, 0.18);
+  background: linear-gradient(135deg, #5b54f0 0%, #7c3aed 100%);
+  box-shadow: 0 2px 6px rgba(124, 58, 237, 0.18);
 }
 .file-icon--other {
   color: var(--text-secondary);
