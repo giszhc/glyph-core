@@ -210,7 +210,7 @@ export interface AppApi {
   /** 用系统浏览器打开外部链接（官网等） */
   openExternal(url: string): Promise<void>;
   // 用户反馈
-  /** 提交用户反馈（经 163 SMTP 直接发送到 shuntool@163.com） */
+  /** 提交用户反馈（经 163 SMTP 直接发送到 glyphcore@163.com） */
   sendFeedback(request: FeedbackRequest): Promise<FeedbackResult>;
   // 事件订阅（返回取消订阅函数）
   onScanProgress(cb: (e: ScanProgressEvent) => void): () => void;

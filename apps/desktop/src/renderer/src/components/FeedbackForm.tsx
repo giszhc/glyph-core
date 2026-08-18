@@ -1,5 +1,5 @@
 /**
- * 用户反馈表单：称呼 / 邮箱 / 反馈内容（≤500 字），经主进程 SMTP 直接发送到 shuntool@163.com。
+ * 用户反馈表单：称呼 / 邮箱 / 反馈内容（≤500 字），经主进程 SMTP 直接发送到 glyphcore@163.com。
  */
 import { useState } from "react";
 import { Send } from "lucide-react";

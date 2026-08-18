@@ -1,5 +1,5 @@
 /**
- * 用户反馈服务：经 163 SMTP（smtp.163.com:465 SSL）把反馈直接发到 shuntool@163.com。
+ * 用户反馈服务：经 163 SMTP（smtp.163.com:465 SSL）把反馈直接发到 glyphcore@163.com。
  *
  * SMTP 凭据不写死在源码里，而是从应用目录下的 feedback.secret.json 读取
  * （该文件已被 .gitignore 忽略，避免授权码泄露到公开仓库；打包时随 asar 一并分发）。
