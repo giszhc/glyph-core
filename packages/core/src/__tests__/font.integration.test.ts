@@ -20,8 +20,9 @@ let inputFont: string;
 
 beforeAll(async () => {
   root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "glyph-core-"));
-  inputFont = SYSTEM_FONTS.find(f => fs.existsSync(f));
-  if (!inputFont) throw new Error("未找到系统字体（ttf）");
+  const found = SYSTEM_FONTS.find(f => fs.existsSync(f));
+  if (!found) throw new Error("未找到系统字体（ttf）");
+  inputFont = found;
 });
 
 afterAll(async () => {

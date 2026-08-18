@@ -4,7 +4,7 @@
 
 > 简称「字域引擎」。代码标识 **GlyphCore**。基于 HarfBuzz WASM（subset-font，纯 JS 零外部二进制），dev 与安装版行为完全一致。
 >
-> 官网与下载：https://giszhc.github.io/shuntu-optimize/（P3 迁移新官网 giszhc.github.io/glyphcore 后更新）
+> 官网与下载：https://giszhc.github.io/glyph-core
 
 ## 特性
 
@@ -58,11 +58,11 @@ pnpm dev              # 开发模式（热更新）
 ## 官网与安装包发布
 
 - 官网为独立仓库（GitHub Pages 纯静态站，根目录 index.html），下载按钮使用 GitHub Releases 的 `latest` 直链，永远指向最新版。
-- 在线地址：https://giszhc.github.io/shuntu-optimize/（品牌迁移完成前保持旧官网）
-- 安装包托管在 GitHub Releases；资产名带版本号（如 `glyphcore-desktop-1.2.4.exe`），latest 直链文件名随版本变化，发版后需同步更新官网/本 README 链接：
-  - Windows：https://github.com/giszhc/shuntu-optimize/releases/latest/download/glyphcore-desktop-1.2.4.exe
-  - macOS（Apple 芯片 M 系列）：https://github.com/giszhc/shuntu-optimize/releases/latest/download/glyphcore-desktop-arm64-1.2.4.dmg
-  - macOS（Intel）：https://github.com/giszhc/shuntu-optimize/releases/latest/download/glyphcore-desktop-x64-1.2.4.dmg
+- 在线地址：https://giszhc.github.io/glyph-core
+- 安装包托管在 GitHub Releases；资产名带版本号（如 `glyphcore-desktop-1.0.0.exe`），latest 直链文件名随版本变化，发版后需同步更新官网/本 README 链接：
+  - Windows：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-1.0.0.exe
+  - macOS（Apple 芯片 M 系列）：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-arm64-1.0.0.dmg
+  - macOS（Intel）：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-x64-1.0.0.dmg
 - 发布流程：
   1. `pnpm dist:win`（Windows）/ `pnpm dist:mac:arm64` + `dist:mac:x64`（macOS）完成打包；
   2. `pnpm publish:application`（`scripts/publish-to-github-release.mjs`）自动：版本号递增（可 `RELEASE_VERSION` 覆盖）→ 更新 package.json 并提交 → 打 tag 推送 → 创建 GitHub Release（含详细日志：git log 区间 + SHA256）并上传安装包；需 `GITHUB_TOKEN` 或 `scripts/.github-token`（gitignored）；

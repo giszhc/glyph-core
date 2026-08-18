@@ -125,10 +125,10 @@ export function AboutPage(): React.JSX.Element {
                       href="#"
                       onClick={e => {
                         e.preventDefault();
-                        void window.app.openExternal("https://giszhc.github.io/shuntu-optimize");
+                        void window.app.openExternal("https://giszhc.github.io/glyph-core");
                       }}
                     >
-                      giszhc.github.io/shuntu-optimize
+                      giszhc.github.io/glyph-core
                     </a>
                   }
                   isLink

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * publish:application — 发布安装包到 GitHub Releases（giszhc/shuntu-optimize）
+ * publish:application — 发布安装包到 GitHub Releases（giszhc/glyph-core）
  *
  * 背景（2026-08-05）：安装包托管从 Gitee 迁移到 GitHub Releases，官网下载地址改为
- *   https://github.com/giszhc/shuntu-optimize/releases/latest/download/<资产名>
+ *   https://github.com/giszhc/glyph-core/releases/latest/download/<资产名>
  *   （latest 直链永远指向最新 release 的资产）。
  *
  * 流程：
@@ -38,7 +38,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 
 const OWNER = "giszhc";
-const REPO = "shuntu-optimize";
+const REPO = "glyph-core";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 /** 资产上传必须走 uploads.github.com（api.github.com 会 404） */
 const UPLOAD_API = `https://uploads.github.com/repos/${OWNER}/${REPO}`;
@@ -71,7 +71,7 @@ function findArtifact(dir, regex) {
 }
 
 // ---- 1. 找安装包 ----
-const winArtifact = findArtifact(releaseDir, /^glyphcore-desktop-setup-.*\.exe$/) ?? findArtifact(legacyDir, /^shuntu-desktop\.exe$/);
+const winArtifact = findArtifact(releaseDir, /^glyphcore-desktop-setup-.*\.exe$/);
 const macArmArtifact = findArtifact(releaseDir, /^glyphcore-desktop-.*-arm64\.dmg$/) ?? findArtifact(legacyDir, /^glyphcore-desktop-arm64\.dmg$/);
 const macX64Artifact = findArtifact(releaseDir, /^glyphcore-desktop-.*-x64\.dmg$/) ?? findArtifact(legacyDir, /^glyphcore-desktop-x64\.dmg$/);
 
@@ -176,7 +176,7 @@ function buildReleaseNotes(ver, assets) {
   const lines = [];
   lines.push(`## 字域引擎 v${ver}`);
   lines.push("");
-  lines.push("> 官网：https://giszhc.github.io/shuntu-optimize");
+  lines.push("> 官网：https://giszhc.github.io/glyph-core");
   lines.push("");
   // 变更日志：自上一个 tag
   const tags = run(`"${GIT}" -C "${repoRoot}" tag --sort=-v:refname`).trim().split("\n").filter(Boolean);
@@ -302,6 +302,6 @@ function getToken() {
     if (t) return t;
   }
   console.error("[publish:application] 未找到 GitHub Token：请设置 GITHUB_TOKEN 环境变量，或在 scripts/.github-token 文件中填入（该文件已在 .gitignore，不会入库）。");
-  console.error("[publish:application] 生成方式：GitHub → Settings → Developer settings → Fine-grained tokens → 选仓库 giszhc/shuntu-optimize → 权限 Contents: Read and write。");
+  console.error("[publish:application] 生成方式：GitHub → Settings → Developer settings → Fine-grained tokens → 选仓库 giszhc/glyph-core → 权限 Contents: Read and write。");
   process.exit(1);
 }

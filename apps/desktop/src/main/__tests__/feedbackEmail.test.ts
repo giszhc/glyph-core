@@ -63,7 +63,7 @@ describe("buildFeedbackEmailHtml", () => {
 
   it("包含官网链接与品牌渐变", () => {
     const html = buildFeedbackEmailHtml(data, meta);
-    expect(html).toContain("https://giszhc.github.io/shuntu-optimize");
+    expect(html).toContain("https://giszhc.github.io/glyph-core");
     expect(html).toContain("linear-gradient(135deg,#6366f1");
   });
 

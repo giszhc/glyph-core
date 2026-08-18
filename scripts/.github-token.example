@@ -6,7 +6,7 @@
 #   2. 在 GitHub 生成 fine-grained token：
 #      GitHub → Settings → Developer settings → Fine-grained personal access tokens
 #      → Generate new token
-#      - Repository access: Only select repositories → giszhc/shuntu-optimize
+#      - Repository access: Only select repositories → giszhc/glyph-core
 #      - Permissions → Contents: Read and write
 #      → Generate token，复制粘贴到 scripts/.github-token（只保留 token 本身，可带结尾换行）
 #   3. 运行发布：pnpm publish:application

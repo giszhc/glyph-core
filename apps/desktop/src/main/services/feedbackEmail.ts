@@ -16,7 +16,7 @@ export interface FeedbackEmailMeta {
   time: string;
 }
 
-export const FEEDBACK_SITE_URL = "https://giszhc.github.io/shuntu-optimize";
+export const FEEDBACK_SITE_URL = "https://giszhc.github.io/glyph-core";
 
 /** HTML 转义，防止用户输入注入邮件 HTML */
 export function escapeHtml(value: string): string {

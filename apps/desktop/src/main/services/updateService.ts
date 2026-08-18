@@ -1,22 +1,17 @@
 /**
  * 自动更新服务：检查 GitHub Releases 的最新版，下载新安装包并静默安装。
  *
- * 迁移策略（2026-08-18 品牌改名「字域引擎 GlyphCore」）：
- * - P3 建好 giszhc/glyphcore 仓库后，把 RELEASES_API / OFFICIAL_SITE_URL
- *   切到新仓库，并与发布脚本同一提交生效；
- * - 此前暂用旧仓库 giszhc/shuntu-optimize（避免更新链路断裂）；
- *   资产命名已按 glyphcore-desktop-* 匹配，旧仓库无匹配资产时表现为"无更新"。
- *
- * 版本源（2026-08-05 起由 Gitee latest.json 迁移到 GitHub Releases）：
- *   GET https://api.github.com/repos/giszhc/shuntu-optimize/releases/latest
- *   返回最新 release：tag_name（版本号，如 v1.2.1）、body（发布日志，作为更新说明）、assets（安装包资产）。
+ * 版本源（2026-08-05 起由 Gitee latest.json 迁移到 GitHub Releases；
+ *         2026-08-18 双仓迁移至 giszhc/glyph-core）：
+ *   GET https://api.github.com/repos/giszhc/glyph-core/releases/latest
+ *   返回最新 release：tag_name（版本号，如 v1.0.0）、body（发布日志，作为更新说明）、assets（安装包资产）。
  *   公开仓库无需 token；未认证限流 60 次/小时/IP，对更新检查足够。
  *
  * 资产命名约定（与 scripts/publish-to-github-release.mjs 一致）：
- *   - glyphcore-desktop-<版本>.exe        （Windows，如 glyphcore-desktop-1.2.2.exe）
+ *   - glyphcore-desktop-<版本>.exe        （Windows，如 glyphcore-desktop-1.0.0.exe）
  *   - glyphcore-desktop-arm64-<版本>.dmg  （macOS Apple 芯片）
  *   - glyphcore-desktop-x64-<版本>.dmg    （macOS Intel）
- *   官网下载按钮使用 https://github.com/giszhc/shuntu-optimize/releases/latest/download/<资产名> 直链，
+ *   官网下载按钮使用 https://github.com/giszhc/glyph-core/releases/latest/download/<资产名> 直链，
  *   永远指向最新 release 的资产。
  *
  * 流程：
@@ -36,7 +31,7 @@ import { IPC_EVENTS, type UpdateCheckResult, type UpdateStatusEvent } from "../.
 import { logInfo } from "../crash-logger";
 
 /** GitHub Releases API（latest release 实时查询） */
-const RELEASES_API = "https://api.github.com/repos/giszhc/shuntu-optimize/releases/latest";
+const RELEASES_API = "https://api.github.com/repos/giszhc/glyph-core/releases/latest";
 
 /**
  * 请求 User-Agent。
@@ -69,7 +64,7 @@ interface GitHubRelease {
 export function pickDownloadUrl(assets: GitHubAsset[] = []): string | undefined {
   const byPattern = (pattern: RegExp) => assets.find((a) => a.name && pattern.test(a.name))?.browser_download_url;
   // 带版本命名优先，兼容旧版固定命名
-  const winUrl = byPattern(/^glyphcore-desktop-\d+\.\d+\.\d+\.exe$/) ?? byPattern(/^shuntu-desktop\.exe$/);
+  const winUrl = byPattern(/^glyphcore-desktop-\d+\.\d+\.\d+\.exe$/);
   if (process.platform === "darwin") {
     const macUrl =
       process.arch === "arm64"
@@ -131,8 +126,8 @@ export interface UpdateServiceCallbacks {
   onStatus: (event: UpdateStatusEvent) => void;
 }
 
-/** 官网地址（GitHub Pages 静态站；P3 切新仓库后更新为 giszhc.github.io/glyphcore） */
-export const OFFICIAL_SITE_URL = "https://giszhc.github.io/shuntu-optimize";
+/** 官网地址（GitHub Pages 静态站） */
+export const OFFICIAL_SITE_URL = "https://giszhc.github.io/glyph-core";
 
 export class UpdateService {
   private constructor(private readonly callbacks: UpdateServiceCallbacks) {}

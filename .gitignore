@@ -43,7 +43,7 @@ rel-final.json
 upload-result.json
 _ua-test.mjs
 
-# 安装包（托管在 Gitee，不再入库 docs/）
+# 安装包（托管在 GitHub Releases，不入库 docs/）
 docs/*.exe
 docs/*.dmg
 
@@ -54,6 +54,3 @@ apps/desktop/feedback-preview.html
 
 # GitHub 发布 Token（publish-to-github-release.mjs 读取，勿提交到公开仓库）
 scripts/.github-token
-
-# 旧 Gitee 发布脚本（已废弃，物理文件待锁释放后删除）
-scripts/publish-application-to-gitee.mjs
