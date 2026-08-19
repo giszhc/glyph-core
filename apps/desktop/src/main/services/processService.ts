@@ -2,18 +2,17 @@
  * 字体子集化任务编排：扫描 → 输出规划 → 并发队列 → 进度/结果事件。
  * 全部在主进程执行，渲染进程只收事件。
  */
-import fs from "node:fs";
 import path from "node:path";
 import {
   ConfigError,
   DEFAULT_OUTPUT_DIR_NAME,
+  SubsetWorkerPool,
   TARGET_FORMAT_MAP,
   TaskQueue,
   countUniqueChars,
   isAbortError,
   planOutputs,
-  scanPathsAsync,
-  subsetFontToFile
+  scanPathsAsync
 } from "@giszhc/glyphcore";
 import type { FileEntry, OutputPlanRequest, TaskResult } from "@giszhc/glyphcore";
 import type {
@@ -106,6 +105,9 @@ export class ProcessService {
       logInfo("task", `输出规划：${input} -> ${output}`);
     }
 
+    // 子集化 worker 池：把同步 WASM 放到独立线程，主进程不再被长时间阻塞，
+    // 取消可即时响应、窗口在处理大字体时也不卡顿。
+    const pool = new SubsetWorkerPool(request.concurrency);
     const queue = new TaskQueue({ concurrency: request.concurrency });
     this.running = { taskId, queue };
 
@@ -131,19 +133,22 @@ export class ProcessService {
             }
             try {
               logInfo("item", `开始处理：${entry.absolutePath}`);
-              await fs.promises.mkdir(path.dirname(output), { recursive: true });
-              logInfo("item", `输出目录已就绪：${path.dirname(output)}`);
-              signal.throwIfAborted();
-              await subsetFontToFile(entry.absolutePath, output, chars, targetFormat);
+              // 重活交给 worker 线程（读取 + 子集化 + 写出）
+              const res = await pool.subset(
+                entry.absolutePath,
+                output,
+                chars,
+                targetFormat,
+                signal
+              );
               logInfo("item", `子集化完成：${output}`);
-              const stat = await fs.promises.stat(output);
-              logInfo("item", `产物大小：${stat.size} 字节`);
+              logInfo("item", `产物大小：${res.compressedSize} 字节`);
               return {
                 input: entry.absolutePath,
                 output,
                 status: "done",
                 originalSize: entry.size,
-                compressedSize: stat.size,
+                compressedSize: res.compressedSize ?? 0,
                 charCount
               };
             } catch (error) {
@@ -157,13 +162,14 @@ export class ProcessService {
                 };
               }
               logCrash("item", error);
+              const msg = error instanceof Error ? error.message : String(error);
               return {
                 input: entry.absolutePath,
                 output,
                 status: "failed",
                 originalSize: entry.size,
                 compressedSize: 0,
-                error: error instanceof Error ? error.message : String(error)
+                error: `字体子集化失败：${msg}`
               };
             }
           },
@@ -201,6 +207,7 @@ export class ProcessService {
         );
       } finally {
         this.running = null;
+        pool.terminate();
       }
 
       // 修复：队列对"未启动"的任务标为 canceled，但其 input 为空（队列不感知

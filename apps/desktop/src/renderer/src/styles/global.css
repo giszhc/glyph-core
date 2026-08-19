@@ -758,12 +758,46 @@ input[type="range"]:disabled::-webkit-slider-thumb {
   transition: width 600ms cubic-bezier(0.25, 0.8, 0.35, 1);
 }
 
+/* 处理中（忙碌）的确定性进度未知：用滑动段表达"正在工作"，
+   避免大字体子集化期间主进程被 WASM 阻塞、进度条长时间停在 0% 看起来像卡死。
+   该动画跑在渲染进程合成层，主进程阻塞时仍持续播放。 */
+.progress-indeterminate {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-indeterminate::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  border-radius: 3px;
+  background: var(--accent);
+  animation: progress-slide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes progress-slide {
+  0% { left: -38%; }
+  100% { left: 100%; }
+}
+
 .progress-text {
   font-size: var(--fs-100);
   color: var(--text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.progress-text .spin {
+  flex: none;
 }
 
 .action-buttons {
@@ -825,6 +859,10 @@ input[type="range"]:disabled::-webkit-slider-thumb {
 .result-header h2 {
   font-size: var(--fs-400);
   font-weight: 600;
+}
+
+.result-header .compare-close {
+  margin-left: auto;
 }
 
 .result-grid {

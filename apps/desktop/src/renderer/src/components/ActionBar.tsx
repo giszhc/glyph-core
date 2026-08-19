@@ -19,6 +19,13 @@ export function ActionBar(): React.JSX.Element {
   const totalSize = entries.reduce((sum, e) => sum + e.size, 0);
   const percent = progress?.percent ?? 0;
   const finishing = useTaskStore(s => s.finishing);
+  // 忙碌态：已开始但还在处理中（未完成收尾）。此期间主进程可能被 WASM 阻塞，
+  // 进度数字不前进，故用滑动条表达"正在工作"而非静止的 0%。
+  const busy = running && !finishing;
+  const total = progress?.total ?? entries.length;
+  const done = progress?.done ?? 0;
+  const currentFile = progress?.currentFile ?? "";
+  const currentName = currentFile ? currentFile.split(/[\\/]/).pop() : "";
 
   return (
     <footer className="action-bar">
@@ -33,15 +40,26 @@ export function ActionBar(): React.JSX.Element {
         {running || finishing ? (
           <>
             <div className="progress-track">
-              <div className="progress-fill" style={{ width: `${percent}%` }} />
+              {busy ? (
+                <div className="progress-indeterminate" />
+              ) : (
+                <div className="progress-fill" style={{ width: `${percent}%` }} />
+              )}
             </div>
-            <div className="progress-text" title={progress?.currentFile}>
+            <div className="progress-text" title={currentFile}>
               {finishing ? (
                 "处理完成，正在整理结果…"
               ) : (
                 <>
-                  {progress?.done}/{progress?.total} · {percent}% ·{" "}
-                  {progress?.currentFile.split(/[\\/]/).pop() || "…"}
+                  <Loader2 size={12} className="spin" />
+                  {total <= 1 ? (
+                    currentName ? `正在处理：${currentName}` : "正在准备任务…"
+                  ) : (
+                    <>
+                      {done}/{total}
+                      {currentName ? ` · ${currentName}` : " · 处理中…"}
+                    </>
+                  )}
                 </>
               )}
             </div>

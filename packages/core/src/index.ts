@@ -6,3 +6,4 @@ export * from "./font.js";
 export * from "./scan.js";
 export * from "./output.js";
 export * from "./queue.js";
+export * from "./workerPool.js";
