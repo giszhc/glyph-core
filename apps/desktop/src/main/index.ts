@@ -157,8 +157,15 @@ function createTray(): void {
   if (tray) return;
   // Windows 与 macOS 均显示托盘：macOS 下 Tray 自动出现在顶部菜单栏（status bar）
   if (process.platform !== "win32" && process.platform !== "darwin") return;
-  const image = nativeImage.createFromPath(resolveTrayIconPath());
-  tray = new Tray(image);
+  const raw = nativeImage.createFromPath(resolveTrayIconPath());
+  if (raw.isEmpty()) return;
+  // macOS 菜单栏（status bar）图标标准高度为 22pt。若源 PNG 过大（如 @2x=512px → 逻辑 256pt），
+  // 不缩放会被按原始比例放大，导致“图标超级大”。按菜单栏高度约束缩放作为兜底。
+  let trayImage = raw;
+  if (process.platform === "darwin" && raw.getSize().height > 22) {
+    trayImage = raw.resize({ height: 22 });
+  }
+  tray = new Tray(trayImage);
   tray.setToolTip("字域引擎");
   const rebuildMenu = () => {
     if (!tray) return;

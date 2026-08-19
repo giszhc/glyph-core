@@ -65,6 +65,18 @@ function makeRendererAppIcon() {
 }
 
 /**
+ * 生成 macOS 菜单栏（status bar / Tray）图标：标准 22pt 高。
+ * tray-icon@2x.png = 44px（@2x），tray-icon.png = 22px（@1x）。
+ * 若尺寸过大，Electron 在 macOS 菜单栏会按原始像素比例放大显示（图标超级大），
+ * 因此这里直接产出正确尺寸的资源，从源头杜绝该问题。
+ */
+function makeTrayIcons() {
+  renderPng(22, join(outDir, "tray-icon.png"));
+  renderPng(44, join(outDir, "tray-icon@2x.png"));
+  console.log(`已生成菜单栏 Tray 图标：tray-icon.png (22px)、tray-icon@2x.png (44px)`);
+}
+
+/**
  * 生成 ICNS：容器格式为 "icns" + 总长度 + 若干 (OSType + 长度 + PNG 数据) 条目。
  * 现代 macOS 支持 PNG 载荷的条目类型。
  * 注意：此手工拼接方案在 Launchpad/Dock 上渲染不完整（只显示局部），
@@ -167,6 +179,9 @@ if (process.platform === "darwin") {
 } else {
   console.log(`非 macOS 平台：跳过 ICNS 生成（${icnsPath} 保持现有文件不变）`);
 }
+
+// 4) 菜单栏 Tray 图标（跨平台，PNG 源即可）：22pt 标准高度
+makeTrayIcons();
 
 console.log(`图标源文件：${svgPath}`);
 console.log(`已生成 PNG：${pngPath}`);
