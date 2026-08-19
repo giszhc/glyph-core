@@ -79,6 +79,10 @@ if (!fs.existsSync(path.join(ELECTRON_DIST, "electron.exe"))) {
 console.log(`[dist:safe] 重新编译 renderer/main（electron-vite build）…`);
 run(`pnpm build`);
 
+// 3.6 构建 Python 子集化后端（TTC 输入；extraResources 依赖其产物）
+console.log(`[dist:safe] 构建 Python 后端（PyInstaller）…`);
+run(`node scripts/build-python-backend.mjs`);
+
 // 4. 执行 electron-builder（跳过 zip 解压 + 全新输出目录）
 run(`npx electron-builder --win --x64 --config electron-builder.yml -c.electronDist="${ELECTRON_DIST}" -c.directories.output="${DIST_DIR}"`);
 

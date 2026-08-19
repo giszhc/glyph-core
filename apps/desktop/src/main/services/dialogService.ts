@@ -18,7 +18,7 @@ export class DialogService {
       filters: [
         {
           name: "字体文件",
-          extensions: ["ttf", "otf", "woff", "woff2"]
+          extensions: ["ttf", "otf", "woff", "woff2", "ttc"]
         },
         {
           name: "所有文件",

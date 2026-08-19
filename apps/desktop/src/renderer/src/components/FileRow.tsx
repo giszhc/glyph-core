@@ -80,9 +80,9 @@ export const FileRow = memo(function FileRow({
   onRemove
 }: FileProps): React.JSX.Element {
   const ext = entry.fileName.toLowerCase().split(".").pop() ?? "";
-  // 字体统一蓝色标识（ttf/otf/woff/woff2 同色），文件夹黄色
+  // 字体统一蓝色标识（ttf/otf/woff/woff2/ttc 同色），文件夹黄色
   const iconTone =
-    ext === "ttf" || ext === "otf" || ext === "woff" || ext === "woff2"
+    ext === "ttf" || ext === "otf" || ext === "woff" || ext === "woff2" || ext === "ttc"
       ? "image"
       : "other";
   return (
@@ -92,10 +92,14 @@ export const FileRow = memo(function FileRow({
       </div>
       <div className="col-name">
         <div className="name" title={entry.absolutePath}>
-          {entry.fileName}
+          {entry.isTtcFace && entry.faceName
+            ? `${entry.faceName} · ${entry.fileName}`
+            : entry.fileName}
         </div>
         <div className="sub" title={entry.absolutePath}>
-          {entry.absolutePath}
+          {entry.isTtcFace
+            ? `${entry.fileName} 第 ${(entry.faceIndex ?? 0) + 1} 个字体`
+            : entry.absolutePath}
         </div>
       </div>
       <div className="col-size">{formatBytes(entry.size)}</div>
@@ -115,7 +119,7 @@ export const FileRow = memo(function FileRow({
           type="button"
           title="移除"
           disabled={running}
-          onClick={() => onRemove(entry.absolutePath)}
+          onClick={() => onRemove(entry.key ?? entry.absolutePath)}
         >
           <Trash2 size={14} />
         </button>

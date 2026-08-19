@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter glyphcore-desktop dev",
     "build": "pnpm --filter glyphcore-desktop build",
+    "build:python": "pnpm --filter glyphcore-desktop build:python",
     "package": "pnpm --filter glyphcore-desktop package",
     "dist:win": "pnpm --filter glyphcore-desktop dist:win",
     "dist:win:safe": "node scripts/dist-win-safemode.mjs",

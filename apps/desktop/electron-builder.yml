@@ -17,12 +17,14 @@ files:
 
 asar: true
 
-# subset-font 族含独立 .wasm 文件（harfbuzzjs/hb-subset.wasm），运行时经
-# require.resolve + fs 读取；asarUnpack 使其以真实文件存在，避免 wasm 加载失败。
+# subset-font 族含独立 .wasm 文件（harfbuzzjs/hb-subset.wasm 等），运行时经
+# require.resolve + fs.readFile 读取，必须 asar 外真实文件存在。⚠️ 只 unpack .wasm
+# 即可——切勿把整个 subset-font/harfbuzzjs/wawoff2 目录 unpack，否则这些 JS 模块
+# 会落到 app.asar.unpacked 而找不到 asar 内的 lodash/fontverter（Node 真实 fs
+# 解析不会跨入 asar），子集化首调用即 "Cannot find module 'subset-font'"。
 asarUnpack:
-  - "**/node_modules/subset-font/**"
-  - "**/node_modules/harfbuzzjs/**"
-  - "**/node_modules/wawoff2/**"
+  - "**/node_modules/harfbuzzjs/**/*.wasm"
+  - "**/node_modules/wawoff2/**/*.wasm"
 
 # 运行时读取的静态资源：反馈邮件内联应用图标（dev 直接从 renderer assets 读取同一文件）
 extraResources:
@@ -45,6 +47,9 @@ win:
   extraResources:
     - from: build/icon.ico
       to: icon.ico
+    # Python 子集化后端（TTC 输入）：PyInstaller 产物，由 pnpm build:python 构建
+    - from: python-backend/dist/win32
+      to: python-backend/win32
 
 mac:
   target:
@@ -55,12 +60,24 @@ mac:
   category: public.app-category.utilities
   darkModeSupport: true
   artifactName: "glyphcore-desktop-${version}-${arch}.dmg"
+  # 无开发者证书：跳过 electron-builder 自身签名，改由根级 afterSign 钩子做免费 ad-hoc 签名
+  # （Apple Silicon 内核要求二进制至少被签名才能启动；分发后 Gatekeeper 需右键→打开一次，属预期）
+  identity: null
   # 托盘图标（菜单栏 Status Item）：运行时从 resources 根目录读取
   extraResources:
     - from: build/tray-icon.png
       to: tray-icon.png
     - from: build/tray-icon@2x.png
       to: tray-icon@2x.png
+    # Python 子集化后端（TTC 输入）：PyInstaller 产物，由 pnpm build:python 构建；
+    # 其 ad-hoc 签名由根级 afterSign 钩子 --deep 一并处理
+    - from: python-backend/dist/darwin
+      to: python-backend/darwin
+
+# 全平台构建后钩子：macOS 免费 ad-hoc 签名（详见 scripts/after-sign-hook.cjs）。
+# electron-builder afterSign 是根级属性（不可写在 mac: 下）；钩子内部判断
+# electronPlatformName，仅对 darwin 执行 codesign -s -。
+afterSign: scripts/after-sign-hook.cjs
 
 dmg:
   title: "字域引擎 ${version}"

@@ -25,6 +25,7 @@ import type {
   TaskSummary
 } from "../../shared/ipc-types";
 import { logCrash, logInfo } from "../crash-logger";
+import { PythonBridge, terminateAllPythonChildren } from "./pythonBridge";
 
 export interface ProcessServiceEvents {
   onScanProgress: (event: ScanProgressEvent) => void;
@@ -65,7 +66,9 @@ export class ProcessService {
       }
     );
     emit(entries.length, "", true);
-    return entries;
+    // TTC 展开：集合字体由 Python 后端拆分为逐 face 子条目。
+    // 子条目 key 唯一（absolutePath 仍指向 .ttc），渲染层去重/状态定位互不冲突。
+    return await expandTtcEntries(entries);
   }
 
   /**
@@ -91,7 +94,8 @@ export class ProcessService {
 
     // 输出规划：全局去重、永不覆盖源字体
     const planRequests: OutputPlanRequest[] = request.entries.map(entry => ({
-      input: entry.absolutePath,
+      input: entryKey(entry),
+      name: entry.isTtcFace ? faceOutputBase(entry) : undefined,
       outDir:
         request.outputDir ??
         path.join(entry.rootDir, DEFAULT_OUTPUT_DIR_NAME),
@@ -108,6 +112,8 @@ export class ProcessService {
     // 子集化 worker 池：把同步 WASM 放到独立线程，主进程不再被长时间阻塞，
     // 取消可即时响应、窗口在处理大字体时也不卡顿。
     const pool = new SubsetWorkerPool(request.concurrency);
+    // TTC face 专用：Python(fontTools) 后端（仅 isTtcFace 条目使用）
+    const bridge = new PythonBridge();
     const queue = new TaskQueue({ concurrency: request.concurrency });
     this.running = { taskId, queue };
 
@@ -120,10 +126,10 @@ export class ProcessService {
         results = await queue.run(
           request.entries,
           async (entry, signal): Promise<TaskResult> => {
-            const output = outputPlan.get(entry.absolutePath);
+            const output = outputPlan.get(entryKey(entry));
             if (!output) {
               return {
-                input: entry.absolutePath,
+                input: entryKey(entry),
                 output: "",
                 status: "failed",
                 originalSize: entry.size,
@@ -132,19 +138,28 @@ export class ProcessService {
               };
             }
             try {
-              logInfo("item", `开始处理：${entry.absolutePath}`);
-              // 重活交给 worker 线程（读取 + 子集化 + 写出）
-              const res = await pool.subset(
-                entry.absolutePath,
-                output,
-                chars,
-                targetFormat,
-                signal
-              );
+              logInfo("item", `开始处理：${entry.absolutePath}${entry.isTtcFace ? `（face ${entry.faceIndex}: ${entry.faceName}）` : ""}`);
+              // TTC face → Python(fontTools) 后端；普通字体 → JS WASM worker 线程
+              const res = entry.isTtcFace
+                ? await bridge.subset(
+                    entry.absolutePath,
+                    entry.faceIndex ?? 0,
+                    output,
+                    chars,
+                    targetFormat,
+                    signal
+                  )
+                : await pool.subset(
+                    entry.absolutePath,
+                    output,
+                    chars,
+                    targetFormat,
+                    signal
+                  );
               logInfo("item", `子集化完成：${output}`);
               logInfo("item", `产物大小：${res.compressedSize} 字节`);
               return {
-                input: entry.absolutePath,
+                input: entryKey(entry),
                 output,
                 status: "done",
                 originalSize: entry.size,
@@ -154,7 +169,7 @@ export class ProcessService {
             } catch (error) {
               if (isAbortError(error)) {
                 return {
-                  input: entry.absolutePath,
+                  input: entryKey(entry),
                   output,
                   status: "canceled",
                   originalSize: entry.size,
@@ -164,7 +179,7 @@ export class ProcessService {
               logCrash("item", error);
               const msg = error instanceof Error ? error.message : String(error);
               return {
-                input: entry.absolutePath,
+                input: entryKey(entry),
                 output,
                 status: "failed",
                 originalSize: entry.size,
@@ -208,14 +223,16 @@ export class ProcessService {
       } finally {
         this.running = null;
         pool.terminate();
+        // Python 后端子进程是 OS 级进程，不会随队列结束自动退出，必须显式整树清理
+        terminateAllPythonChildren();
       }
 
       // 修复：队列对"未启动"的任务标为 canceled，但其 input 为空（队列不感知
       // absolutePath），渲染层无法据此定位条目，会导致取消后这些条目卡在 pending，
-      // 进而文件夹聚合行的"处理中"图标一直转圈。这里用 entries[i].absolutePath
-      // 统一回填 key。
+      // 进而文件夹聚合行的"处理中"图标一直转圈。这里用 entries[i] 的统一 key
+      // 回填（TTC face 子条目用其唯一 key，而非共享的 .ttc absolutePath）。
       results = results.map((r, i) =>
-        r.input ? r : { ...r, input: request.entries[i]?.absolutePath ?? r.input }
+        r.input ? r : { ...r, input: entryKey(request.entries[i]!) }
       );
 
       const summary = summarize(results, startedAt, request);
@@ -238,7 +255,75 @@ export class ProcessService {
 
   cancelAll(): void {
     this.running?.queue.cancel();
+    // 退出路径（window-all-closed / before-quit）同步清理 Python 子进程，
+    // 避免应用退出后 subset-ttc.exe 变孤儿常驻
+    terminateAllPythonChildren();
   }
+}
+
+/** 条目统一键：TTC face 子条目用其唯一 key，普通条目回退 absolutePath */
+function entryKey(entry: FileEntry): string {
+  return entry.key ?? entry.absolutePath;
+}
+
+/** 清洗为合法文件基础名（去非法字符/空白/尾部点，截断保底） */
+function sanitizeFileName(name: string): string {
+  const cleaned = name
+    .replace(/[\\/:*?"<>|\s]+/g, "_")
+    .replace(/[. ]+$/g, "")
+    .slice(0, 80);
+  return cleaned || "face";
+}
+
+/** TTC face 子条目的输出基础名：`<源名>_<face 名>`（无名字回退 face<索引>） */
+function faceOutputBase(entry: FileEntry): string {
+  return `${entry.baseName}_${
+    entry.faceName ? sanitizeFileName(entry.faceName) : `face${entry.faceIndex}`
+  }`;
+}
+
+/**
+ * 把扫描结果中的 .ttc 展开为逐 face 子条目。
+ * - 成功：替换为 N 个 face 子条目（key=absolutePath#face<i>，absolutePath 仍指向 .ttc）；
+ * - 失败/空列表：保留原单条目（处理时给出明确错误，不静默丢弃）。
+ */
+async function expandTtcEntries(entries: FileEntry[]): Promise<FileEntry[]> {
+  const hasTtc = entries.some(e => e.ext === ".ttc");
+  if (!hasTtc) return entries;
+
+  const bridge = new PythonBridge();
+  const expanded: FileEntry[] = [];
+  for (const entry of entries) {
+    if (entry.ext !== ".ttc") {
+      expanded.push(entry);
+      continue;
+    }
+    try {
+      const faces = await bridge.listFaces(entry.absolutePath);
+      if (faces.length > 0) {
+        for (let i = 0; i < faces.length; i++) {
+          expanded.push({
+            ...entry,
+            key: `${entry.absolutePath}#face${i}`,
+            isTtcFace: true,
+            faceIndex: i,
+            faceName: faces[i]
+          });
+        }
+        logInfo("ttc", `TTC ${entry.fileName} 展开 ${faces.length} 个 face：${faces.join(", ")}`);
+        continue;
+      }
+      logInfo("ttc", `TTC ${entry.fileName} face 列表为空，保留单条目`);
+    } catch (err) {
+      logCrash("ttc", err);
+      logInfo(
+        "ttc",
+        `TTC ${entry.fileName} 展开失败，保留单条目（处理时将报错）：${String(err)}`
+      );
+    }
+    expanded.push(entry);
+  }
+  return expanded;
 }
 
 function summarize(

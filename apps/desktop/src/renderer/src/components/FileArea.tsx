@@ -23,6 +23,11 @@ import { DirRow, FileRow } from "./FileRow";
 import type { DirAggregate } from "./FileRow";
 import "../styles/compress.css";
 
+/** 条目统一键：TTC face 子条目用其唯一 key，普通条目回退 absolutePath */
+function keyOf(entry: FileEntry): string {
+  return entry.key ?? entry.absolutePath;
+}
+
 const ROW_HEIGHT = 64; // 与 .file-row height 保持一致（缩略图加大后行高增加）
 
 type Row =
@@ -100,10 +105,17 @@ export function FileArea(): React.JSX.Element {
     [addPaths, running]
   );
 
-  const totalSize = useMemo(
-    () => entries.reduce((sum, e) => sum + e.size, 0),
-    [entries]
-  );
+  const totalSize = useMemo(() => {
+    // 同一 .ttc 的多个 face 共享源文件：按绝对路径去重后再合计，避免重复计数
+    const seen = new Set<string>();
+    let sum = 0;
+    for (const e of entries) {
+      if (seen.has(e.absolutePath)) continue;
+      seen.add(e.absolutePath);
+      sum += e.size;
+    }
+    return sum;
+  }, [entries]);
 
   /** 只对可见的文件夹行做聚合统计，开销与可见行数相关而非总量 */
   const aggregateDir = (members: FileEntry[]): DirAggregate => {
@@ -119,9 +131,14 @@ export function FileArea(): React.JSX.Element {
       doneOriginalTotal: 0,
       outputDir: null
     };
+    const sourceSeen = new Set<string>();
     for (const m of members) {
-      agg.totalSize += m.size;
-      const item = items[m.absolutePath];
+      // 同一 .ttc 的多个 face 共享源文件，源大小只计一次
+      if (!sourceSeen.has(m.absolutePath)) {
+        sourceSeen.add(m.absolutePath);
+        agg.totalSize += m.size;
+      }
+      const item = items[keyOf(m)];
       if (!item) continue;
       if (item.status === "done") {
         agg.done += 1;
@@ -214,7 +231,7 @@ export function FileArea(): React.JSX.Element {
               : "拖入字体开始处理"}
           </h3>
           <p className="compress-drop-desc">
-            支持 TTF / OTF / WOFF / WOFF2 格式，可拖入多个文件或整个文件夹
+            支持 TTF / OTF / WOFF / WOFF2 / TTC 格式，可拖入多个文件或整个文件夹
             <br />
             <span className="sub">按字符集裁剪（留空则整字体转换） · 输出独立目录 · 绝不覆盖源字体</span>
           </p>
@@ -277,9 +294,9 @@ export function FileArea(): React.JSX.Element {
                 }
                 return (
                   <FileRow
-                    key={row.entry.absolutePath}
+                    key={keyOf(row.entry)}
                     entry={row.entry}
-                    item={items[row.entry.absolutePath]}
+                    item={items[keyOf(row.entry)]}
                     running={running}
                     top={v.start}
                     onRemove={remove}

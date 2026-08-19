@@ -14,6 +14,11 @@ export interface ItemState {
   error?: string;
 }
 
+/** 条目统一键：TTC face 子条目用其唯一 key，普通条目回退 absolutePath */
+function keyOf(entry: FileEntry): string {
+  return entry.key ?? entry.absolutePath;
+}
+
 interface FileState {
   entries: FileEntry[];
   /** absolutePath → 处理状态；不存在表示尚未参与任务 */
@@ -44,8 +49,8 @@ export const useFileStore = create<FileState>((set, get) => ({
     set({ scanning: true, scannedCount: 0 });
     try {
       const found = await window.app.scan({ paths, recursive });
-      const existing = new Set(get().entries.map(e => e.absolutePath));
-      const fresh = found.filter(e => !existing.has(e.absolutePath));
+      const existing = new Set(get().entries.map(e => keyOf(e)));
+      const fresh = found.filter(e => !existing.has(keyOf(e)));
       set(state => ({ entries: [...state.entries, ...fresh] }));
       const skipped = found.length - fresh.length;
       if (fresh.length === 0 && found.length === 0) {
@@ -66,12 +71,12 @@ export const useFileStore = create<FileState>((set, get) => ({
     }
   },
 
-  remove(absolutePath) {
+  remove(key: string) {
     set(state => {
       const items = { ...state.items };
-      delete items[absolutePath];
+      delete items[key];
       return {
-        entries: state.entries.filter(e => e.absolutePath !== absolutePath),
+        entries: state.entries.filter(e => keyOf(e) !== key),
         items
       };
     });
@@ -82,7 +87,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       const removed = new Set<string>();
       const entries = state.entries.filter(e => {
         if (e.fromDir && e.rootDir === rootDir) {
-          removed.add(e.absolutePath);
+          removed.add(keyOf(e));
           return false;
         }
         return true;
@@ -102,7 +107,7 @@ export const useFileStore = create<FileState>((set, get) => ({
     set(state => {
       const items: Record<string, ItemState> = {};
       for (const entry of state.entries) {
-        items[entry.absolutePath] = { status: "pending" };
+        items[keyOf(entry)] = { status: "pending" };
       }
       return { items };
     });

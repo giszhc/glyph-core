@@ -10,6 +10,10 @@ apps/desktop/*.tsbuildinfo
 dist/
 .electron-dist/
 
+# Python 子集化后端：venv（可经 pnpm build:python 重建）与 PyInstaller 产物（extraResources 打包时现场构建）
+apps/desktop/python-backend/.venv/
+apps/desktop/python-backend/dist/
+
 # 测试产物
 apps/desktop/test-results/
 apps/desktop/playwright-report/
@@ -47,6 +51,10 @@ _ua-test.mjs
 # 安装包（托管在 GitHub Releases，不入库 docs/）
 docs/*.exe
 docs/*.dmg
+
+# 项目约定：docs/（设计文档）与 article-assets/（公众号写稿素材，含 22MB 字体样本）不入库
+docs/
+article-assets/
 
 # SMTP 授权码（用户反馈功能，勿提交到公开仓库）
 apps/desktop/feedback.secret.json

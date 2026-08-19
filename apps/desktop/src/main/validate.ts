@@ -71,7 +71,7 @@ function validateFontEntry(raw: unknown): FileEntry {
   if (!SUPPORTED_EXTS.includes(ext as SupportedExt)) {
     throw new ConfigError(`不支持的字体格式：${ext || "未知"}`);
   }
-  return {
+  const base: FileEntry = {
     absolutePath,
     fileName: path.basename(absolutePath),
     baseName: path.basename(absolutePath, path.extname(absolutePath)),
@@ -80,6 +80,19 @@ function validateFontEntry(raw: unknown): FileEntry {
     mtimeMs: Number(entry.mtimeMs) || 0,
     rootDir
   };
+  // TTC face 子条目的扩展字段必须原样保留（渲染层扫描时已展开，绝对路径仍指向 .ttc）
+  if (typeof entry.key === "string" && entry.key) base.key = entry.key;
+  if (entry.isTtcFace === true) {
+    base.isTtcFace = true;
+    base.faceIndex =
+      typeof entry.faceIndex === "number" &&
+      Number.isInteger(entry.faceIndex) &&
+      entry.faceIndex >= 0
+        ? entry.faceIndex
+        : 0;
+    if (typeof entry.faceName === "string") base.faceName = entry.faceName;
+  }
+  return base;
 }
 
 export function validateTaskStartRequest(raw: unknown): TaskStartRequest {

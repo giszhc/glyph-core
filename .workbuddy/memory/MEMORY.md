@@ -12,7 +12,7 @@
 ## 核心引擎（字体子集化）
 - **subset-font@2.5.0**（HarfBuzz WASM，纯 JS 零外部二进制）；core `src/font.ts` 的 subsetFontToFile
 - 输入 TTF/OTF/WOFF/WOFF2 → 输出 sfnt(ttf)/woff/woff2（默认 woff2）；**TTC 集合不支持**（fontverter 报 Unrecognized font signature: ttcf）
-- 打包坑：electron.vite.config.ts main external subset-font 族；electron-builder.yml asarUnpack subset-font/harfbuzzjs/wawoff2
+- 打包坑：electron.vite.config.ts main external subset-font 族；electron-builder.yml asarUnpack **只 unpack `.wasm` 文件**（`harfbuzzjs/**/*.wasm`），**绝不 unpack 整个 JS 模块目录**——否则 subset-font/index.js 落到 asar.unpacked（真实 fs），顶层 `require('lodash')/require('fontverter')` 时 Node 不会跨入 asar 找依赖，首调用即 "Cannot find module 'subset-font'"。已修。
 
 ## 环境/沙箱坑（框架级，复用必读）
 - **safe-delete shim 处理不了中文路径**：rm/rmdir 报 Permission denied 先怀疑 shim。**万能绕过：裸 .NET API** `[System.IO.Directory]::Delete($path,$true)` / `[System.IO.File]::Delete`。构建/清理命令加 `env -u CODEBUDDY_SESSION_ID`。
@@ -31,8 +31,15 @@
 - 官网截图（本机交互桌面）：`pnpm --filter glyphcore-desktop build && node apps/desktop/scripts/screenshot-app.mjs` → cp 到 glyph-core-web/screenshot.png → push
 - 多状态截图 / 公众号写稿用真实数据：见 `article-assets/run-subset.mjs`（真实引擎跑体积对比）和 `article-assets/screenshot.mjs`（Playwright 驱动客户端截多状态图）。两者都需 `env -u CODEBUDDY_SESSION_ID -u ELECTRON_RUN_AS_NODE` 启动；`window.__e2e` 钩子在生产构建也存在，Playwright 可直接 addPaths/start/getSnapshot 驱动。
 
+## 能力扩展方向（OTF 输出 + TTC 输入，2026-08-19 实测）
+- 缺失根因：当前 `subset-font` 入口强制 `fontverter.convert(originalFont,'truetype')`（node_modules/subset-font/index.js:39）把 CFF 坍缩成 glyf；`constants.ts:7` 的 SUPPORTED_EXTS 不含 .ttc；fontverter 不认 ttcf 签名。→ 输出仅 sfnt/woff/woff2，OTF 不可输出、TTC 不可输入。
+- 实测结论：改用 **Python fontTools 后端**可原生补齐两者。隔离 venv `C:\Users\giszh\.workbuddy\binaries\python\envs\default`（fontTools 4.63.0 + brotli）跑通：① 轮廓类型保留 glyf→glyf（对称证明 CFF→CFF，不坍缩）；② TTC 拆包 cambria.ttc 2 faces 各 7614→25 + 重打包 OK；③ arial.ttf→woff2 brotli 链路 OK。三项 PASS。
+- 环境限制：本机系统 Fonts（326 ttf+15 ttc）全 glyf，无 CFF 源字体；沙箱网络挡下载，故 OTF 未端到端（用 glyf 对称论证替代）。
+- 验证脚本留存：`F:\AI\WorkBuddy\字体转换\verify_fonttools.py`（可作回归测试）。
+- **决策（2026-08-19 已落地）**：TTC 输入**已实现**——桌面端 Electron(JS 编排) + Python(fontTools 子进程) 后端，仅 TTC 走 Python、其余走 JS WASM；**OTF 输出仍搁置**（输出维持 sfnt/woff/woff2）。实现见 `docs/python-backend-design.md` §11、`apps/desktop/src/main/services/pythonBridge.ts`；E2E 见 `apps/desktop/scripts/e2e-ttc-smoke.mjs`（`pnpm test:e2e:ttc`，Playwright 驱动真实应用，cambria.ttc→2 face→woff2 PASS）。注意：线上 v1.0.0 不含 TTC，需重新 dist:win 打包发布才生效。
+
 ## 待办（后续单独任务）
 - ✅ 官网 screenshot.png 已用用户提供的应用截图补充并推送（2026-08-19）
 - GitHub Pages 需用户在 glyph-core 仓库 Settings 手动开启（main/root）
-- 发布首个 v1.0.0 Release：`RELEASE_VERSION=v1.0.0 pnpm publish:application`（token 需授权 glyph-core）
+- ✅ 发布首个 v1.0.0 Release（2026-08-19 完成；注意：线上曾有一个坏的 v1.0.0 已删除重发为修复版；token 已存 scripts/.github-token，gitignored，发布不用再手动填）
 - 图标 `build/icon.*` 仍为旧压缩图标样式（与字体主题不符，可选更新）

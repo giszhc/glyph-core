@@ -4,7 +4,7 @@ export const DEFAULT_CONCURRENCY = 2;
 export const MIN_CONCURRENCY = 1;
 export const MAX_CONCURRENCY = 4;
 
-export const SUPPORTED_EXTS: SupportedExt[] = [".ttf", ".otf", ".woff", ".woff2"];
+export const SUPPORTED_EXTS: SupportedExt[] = [".ttf", ".otf", ".woff", ".woff2", ".ttc"];
 
 /** 默认输出子目录名（桌面端：源目录旁 subset） */
 export const DEFAULT_OUTPUT_DIR_NAME = "subset";

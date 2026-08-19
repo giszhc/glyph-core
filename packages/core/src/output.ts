@@ -13,6 +13,9 @@ export interface OutputPlanRequest {
   baseDir?: string;
   /** true 时目标已存在则追加 -1/-2 序号（桌面端）；false 保持 CLI 覆盖行为 */
   dedup?: boolean;
+  /** 输出基础名（不含扩展名）覆盖项：默认取 input 的 basename。
+   * 用于 TTC face 子条目——input 是唯一键（含 #face 后缀）不便做 basename，显式给名。 */
+  name?: string;
 }
 
 /**
@@ -60,9 +63,9 @@ export function planOutput(
   taken?: Set<string>,
   existsOnDisk: (p: string) => boolean = p => fs.existsSync(p)
 ): string {
-  const { input, outDir, mode, ext, baseDir, dedup = false } = request;
+  const { input, outDir, mode, ext, baseDir, dedup = false, name } = request;
   const targetExt = resolveTargetExt(input, ext);
-  const base = path.basename(input, path.extname(input));
+  const base = name ?? path.basename(input, path.extname(input));
 
   let candidate: string;
   if (mode === "preserve" && baseDir) {

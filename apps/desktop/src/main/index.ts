@@ -13,6 +13,7 @@ import { ProcessService } from "./services/processService";
 import { SettingsService } from "./services/settingsService";
 import { UpdateService } from "./services/updateService";
 import { installCrashHandlers, logInfo } from "./crash-logger";
+import { terminateAllPythonChildren } from "./services/pythonBridge";
 
 // 进程级崩溃兜底 + 全量调试日志（未捕获异常 / 未处理拒绝 / 渲染进程崩溃 /
 // 子进程消失 / 进程退出）。只记录不退出，防止非关键错误误杀主进程导致“闪退”。
@@ -342,4 +343,7 @@ app.on("window-all-closed", () => {
 app.on("before-quit", () => {
   isQuitting = true;
   processService.cancelAll();
+  // 同步兜底：确保 Python 后端子进程（subset-ttc.exe 及其内部 python）随应用退出被杀，
+  // 不残留孤儿进程（updateService 的安装器子进程不在此列，它必须存活完成静默安装）
+  terminateAllPythonChildren();
 });
