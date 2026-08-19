@@ -9,6 +9,7 @@
  *   electron-builder 中 asarUnpack，worker 内 require 可在生产环境解析到真实文件。
  */
 import { Worker } from "node:worker_threads";
+import path from "node:path";
 import { AbortError } from "./errors.js";
 import type { TargetFormat } from "./types.js";
 
@@ -33,11 +34,16 @@ interface ActiveJob {
 }
 
 const WORKER_SOURCE = `
-const { parentPort } = require("node:worker_threads");
+const { parentPort, workerData } = require("node:worker_threads");
+const { createRequire } = require("node:module");
 const fs = require("node:fs");
 const path = require("node:path");
-const subsetFont = require("subset-font");
-const fontverter = require("fontverter");
+// 用 createRequire 锚定到 asar.unpacked/node_modules，让 worker 在 Electron 生产环境
+// （cwd=/，常规 require 找不到依赖）也能解析到真实 fs 上的 subset-font/fontverter。
+// dev 模式下锚定到项目根 node_modules，同样可靠。
+const npmRequire = createRequire(workerData.npmAnchor);
+const subsetFont = npmRequire("subset-font");
+const fontverter = npmRequire("fontverter");
 
 async function run(job) {
   const inputBuffer = fs.readFileSync(job.inputPath);
@@ -63,6 +69,13 @@ parentPort.on("message", async (job) => {
 });
 `;
 
+export interface SubsetWorkerPoolOptions {
+  /** 锚定到 node_modules 子目录的虚拟文件路径，用于 createRequire 解析 npm 依赖。
+   *  dev：项目根 node_modules 下的任意文件（通常 `path.join(rootNodeModules, 'x.js')`）。
+   *  生产（Electron）：`app.asar.unpacked/node_modules` 下的任意文件名（Unpacked 路径为真实 fs）。 */
+  nodeModulesDir: string;
+}
+
 export class SubsetWorkerPool {
   private workers: Worker[] = [];
   private idle: Worker[] = [];
@@ -70,10 +83,11 @@ export class SubsetWorkerPool {
   private nextId = 1;
   private terminated = false;
 
-  constructor(public readonly size: number) {
+  constructor(public readonly size: number, private readonly options: SubsetWorkerPoolOptions) {
     const n = Math.max(1, Math.min(size, 8));
+    const npmAnchor = path.join(options.nodeModulesDir, "_anchor.js");
     for (let i = 0; i < n; i++) {
-      const w = new Worker(WORKER_SOURCE, { eval: true });
+      const w = new Worker(WORKER_SOURCE, { eval: true, workerData: { npmAnchor } });
       w.on("message", (res: { id: number; ok: boolean; compressedSize?: number; error?: string }) =>
         this.handleMessage(w, res)
       );

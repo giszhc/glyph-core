@@ -63,3 +63,6 @@ apps/desktop/feedback-preview.html
 
 # GitHub 发布 Token（publish-to-github-release.mjs 读取，勿提交到公开仓库）
 scripts/.github-token
+
+# 本地诊断脚本（硬编码 /Applications 与系统字体路径，非通用工具）
+apps/desktop/scripts/verify-prod-app.mjs

@@ -17,14 +17,26 @@ files:
 
 asar: true
 
-# subset-font 族含独立 .wasm 文件（harfbuzzjs/hb-subset.wasm 等），运行时经
-# require.resolve + fs.readFile 读取，必须 asar 外真实文件存在。⚠️ 只 unpack .wasm
-# 即可——切勿把整个 subset-font/harfbuzzjs/wawoff2 目录 unpack，否则这些 JS 模块
-# 会落到 app.asar.unpacked 而找不到 asar 内的 lodash/fontverter（Node 真实 fs
-# 解析不会跨入 asar），子集化首调用即 "Cannot find module 'subset-font'"。
+# subset-font 族依赖链（worker_threads 跑在 Chromium 进程外的 Node 真实 fs 上，
+# Electron 的 asar fs patch 只作用于主进程/预加载，worker 是独立 Node 线程拿不到
+# patch）。必须把整目录 unpack 到真实 fs，require 链才能完整解析；只 unpack .wasm
+# 会让 worker 内 require('subset-font') 直接报 "Cannot find module 'subset-font'"。
+# 依赖树（2026-08-19 全量核对）：
+#   subset-font → fontverter / harfbuzzjs / lodash / p-limit(→yocto-queue)
+#   fontverter → wawoff2(→argparse) / woff2sfnt-sfnt2woff(→pako)
+# 主进程仍由 Electron 跨 asar 修补找依赖，不受 unpack 影响（Electron
+# asar fs 让 require.resolve 跨 .unpacked/.asar 边界查找 node_modules）。
 asarUnpack:
-  - "**/node_modules/harfbuzzjs/**/*.wasm"
-  - "**/node_modules/wawoff2/**/*.wasm"
+  - "**/node_modules/subset-font/**"
+  - "**/node_modules/fontverter/**"
+  - "**/node_modules/wawoff2/**"
+  - "**/node_modules/woff2sfnt-sfnt2woff/**"
+  - "**/node_modules/harfbuzzjs/**"
+  - "**/node_modules/lodash/**"
+  - "**/node_modules/p-limit/**"
+  - "**/node_modules/yocto-queue/**"
+  - "**/node_modules/pako/**"
+  - "**/node_modules/argparse/**"
 
 # 运行时读取的静态资源：反馈邮件内联应用图标（dev 直接从 renderer assets 读取同一文件）
 extraResources:

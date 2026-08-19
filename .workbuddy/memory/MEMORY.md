@@ -12,7 +12,11 @@
 ## 核心引擎（字体子集化）
 - **subset-font@2.5.0**（HarfBuzz WASM，纯 JS 零外部二进制）；core `src/font.ts` 的 subsetFontToFile
 - 输入 TTF/OTF/WOFF/WOFF2 → 输出 sfnt(ttf)/woff/woff2（默认 woff2）；**TTC 集合不支持**（fontverter 报 Unrecognized font signature: ttcf）
-- 打包坑：electron.vite.config.ts main external subset-font 族；electron-builder.yml asarUnpack **只 unpack `.wasm` 文件**（`harfbuzzjs/**/*.wasm`），**绝不 unpack 整个 JS 模块目录**——否则 subset-font/index.js 落到 asar.unpacked（真实 fs），顶层 `require('lodash')/require('fontverter')` 时 Node 不会跨入 asar 找依赖，首调用即 "Cannot find module 'subset-font'"。已修。
+- **打包坑（worker_threads 视角，已修 2026-08-19）**：
+  - electron.vite.config.ts main `external` 加 subset-font 族：`subset-font / harfbuzzjs / fontverter / wawoff2 / woff2sfnt-sfnt2woff / pako / lodash / p-limit`；
+  - electron-builder.yml `asarUnpack` **必须把整目录 unpack 到真实 fs**（subset-font / fontverter / wawoff2 / woff2sfnt-sfnt2woff / harfbuzzjs / lodash）。原因：**worker_threads 跑在 Chromium 进程外的 Node 真实 fs 上**，Electron 的 asar fs patch 只作用于主进程/预加载，worker 是独立 Node 线程拿不到 patch——必须从真实 fs 完整解析 require 链。只 unpack `.wasm` 会让 worker 内 `require('subset-font')` 直接报 `Cannot find module 'subset-font'`（2026-08-19 安装后实测，截图见 macOS 安装包首调用报错）。
+  - 主进程仍由 Electron 跨 asar 修补找依赖，不受 unpack 影响（Electron asar fs 让 require.resolve 跨 .unpacked/.asar 边界查找 node_modules）。
+  - **不要相信旧经验"只 unpack wasm"**：旧说法基于主进程视角（主进程被 Electron 修补，能跨 asar 找依赖）。worker 是独立 Node 线程，必须全 unpack。
 
 ## 环境/沙箱坑（框架级，复用必读）
 - **safe-delete shim 处理不了中文路径**：rm/rmdir 报 Permission denied 先怀疑 shim。**万能绕过：裸 .NET API** `[System.IO.Directory]::Delete($path,$true)` / `[System.IO.File]::Delete`。构建/清理命令加 `env -u CODEBUDDY_SESSION_ID`。

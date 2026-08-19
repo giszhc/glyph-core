@@ -12,13 +12,17 @@ export class DialogService {
   async openFiles(): Promise<string[]> {
     const window = this.getWindow();
     if (!window) return [];
+    // 限制只显示字体文件：ttf/otf/ttc 在 macOS 有标准 UTI，可被 NSOpenPanel 可靠匹配。
+    // woff/woff2 在 macOS 上 UTI 是动态的（dyn.*），放进 filters 可能干扰整体匹配导致
+    // 其它类型灰显（实测 ttc 曾被误灰显），故不放入 filters；woff/woff2 文件仍可通过
+    // 下方「所有文件」选项选择（选择后由 scan 阶段 SUPPORTED_EXTS 严格过滤）。
     const result = await dialog.showOpenDialog(window, {
       title: "选择字体文件",
       properties: ["openFile", "multiSelections"],
       filters: [
         {
           name: "字体文件",
-          extensions: ["ttf", "otf", "woff", "woff2", "ttc"]
+          extensions: ["ttf", "otf", "ttc"]
         },
         {
           name: "所有文件",

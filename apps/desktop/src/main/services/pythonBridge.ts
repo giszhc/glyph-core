@@ -58,7 +58,14 @@ export function terminateAllPythonChildren(): void {
   liveChildren.clear();
 }
 
-/** 解析后端可执行（cmd + 固定前置 args，真正的子命令参数随后拼接） */
+/** 解析后端可执行（cmd + 固定前置 args，真正的子命令参数随后拼接）
+ *  dev 模式探测顺序：
+ *    1) <root>/apps/desktop/python-backend   ← build-python-backend.mjs 实际输出位置（apps/desktop/scripts/ 下，相对 ../python-backend）
+ *    2) <root>/python-backend                ← 旧布局兼容（项目根下直接放）
+ *  其中 root 取 { process.cwd(), app.getAppPath() } 两个候选（electron-vite dev 时 cwd=项目根，
+ *  app.getAppPath() 可能已是 apps/desktop，所以一并探测 dirname 退到项目根）
+ *  packaged：直接走 process.resourcesPath（PyInstaller 单文件）。
+ */
 function resolveBackend(): { cmd: string; baseArgs: string[] } {
   if (app.isPackaged) {
     return {
@@ -66,16 +73,25 @@ function resolveBackend(): { cmd: string; baseArgs: string[] } {
       baseArgs: []
     };
   }
-  // dev：在 cwd / appPath（如 Playwright 直接拉起 out/main/index.js 时 appPath 指向 out/main）
-  // 中定位项目根下的 python-backend，取先命中者
-  for (const root of [process.cwd(), app.getAppPath()]) {
-    const script = path.join(root, "python-backend", "subset_ttc.py");
-    if (!existsSync(script)) continue;
-    const py =
-      process.platform === "win32"
-        ? path.join(root, "python-backend", ".venv", "Scripts", "python.exe")
-        : path.join(root, "python-backend", ".venv", "bin", "python");
-    return { cmd: py, baseArgs: [script] };
+  const pyExe =
+    process.platform === "win32" ? path.join("Scripts", "python.exe") : path.join("bin", "python");
+  // 候选根：cwd、appPath、appPath 的父目录（dev 下 app.getAppPath 可能已经是 apps/desktop）
+  const roots = new Set<string>([
+    process.cwd(),
+    app.getAppPath(),
+    path.dirname(app.getAppPath())
+  ]);
+  for (const root of roots) {
+    const baseDirs = [
+      path.join(root, "apps", "desktop", "python-backend"), // 新布局
+      path.join(root, "python-backend") // 旧布局兼容
+    ];
+    for (const baseDir of baseDirs) {
+      const script = path.join(baseDir, "subset_ttc.py");
+      if (!existsSync(script)) continue;
+      const py = path.join(baseDir, ".venv", pyExe);
+      return { cmd: py, baseArgs: [script] };
+    }
   }
   throw new Error("未找到 Python 后端：请先运行 pnpm build:python 生成 python-backend/.venv");
 }

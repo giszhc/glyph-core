@@ -3,6 +3,7 @@
  * 全部在主进程执行，渲染进程只收事件。
  */
 import path from "node:path";
+import { app } from "electron";
 import {
   ConfigError,
   DEFAULT_OUTPUT_DIR_NAME,
@@ -111,7 +112,14 @@ export class ProcessService {
 
     // 子集化 worker 池：把同步 WASM 放到独立线程，主进程不再被长时间阻塞，
     // 取消可即时响应、窗口在处理大字体时也不卡顿。
-    const pool = new SubsetWorkerPool(request.concurrency);
+    // nodeModulesDir：worker 用 createRequire 锚定到此处解析 subset-font/fontverter。
+    // 生产：path.dirname(app.getAppPath()) = .../Resources，path.join(..., "app.asar.unpacked", "node_modules")
+    //      ← Electron 应用从 / 启动，普通 require 找不到；
+    // dev：path.dirname(app.getAppPath()) = 项目根（apps/desktop 的父目录），pnpm hoisted 把依赖放在这里。
+    const nodeModulesDir = app.isPackaged
+      ? path.join(path.dirname(app.getAppPath()), "app.asar.unpacked", "node_modules")
+      : path.join(path.dirname(app.getAppPath()), "node_modules");
+    const pool = new SubsetWorkerPool(request.concurrency, { nodeModulesDir });
     // TTC face 专用：Python(fontTools) 后端（仅 isTtcFace 条目使用）
     const bridge = new PythonBridge();
     const queue = new TaskQueue({ concurrency: request.concurrency });
