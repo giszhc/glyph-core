@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 /**
  * 将打包产物（DMG/EXE）追加到指定 tag 的 GitHub Release。
- * 用途：当某个版本（如 v1.0.0）已存在 Release、但需要补齐其它平台安装包时使用。
+ * 用途：当某个版本（如 v1.0.0）已存在 Release、但需要补齐其它平台安装包，
+ *       或需要替换已存在的 exe/dmg 资产（删除旧资产后重新上传）时使用。
  * 用法：node scripts/upload-assets-to-release.mjs --tag v1.0.0
- *   脚本会从 <repo>/apps/desktop/release 自动扫描 *.d  MG（排除 .blockmap）作为待上传文件。
+ *   脚本会从 <repo>/apps/desktop/release 自动扫描 *.dmg（排除 .blockmap）与
+ *   glyphcore-desktop-setup-*.exe 作为待上传文件；exe 上传时的资产名去掉 "setup-"，
+ *   例如 glyphcore-desktop-setup-1.0.0.exe → glyphcore-desktop-1.0.0.exe。
  *
  * 凭据：scripts/.github-token（gitignored）或环境变量 GITHUB_TOKEN。
  */
@@ -30,6 +33,10 @@ const token =
 
 function sha256(p) {
   return crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+}
+/** 资产名：本地 setup 产物去掉 "setup-"（glyphcore-desktop-setup-1.0.0.exe → glyphcore-desktop-1.0.0.exe） */
+function assetNameOf(file) {
+  return path.basename(file).replace("setup-", "");
 }
 function auth(extra = {}) {
   return {
@@ -87,18 +94,17 @@ async function main() {
   const tagIdx = args.indexOf("--tag");
   const tag = (tagIdx >= 0 && args[tagIdx + 1]) ? args[tagIdx + 1] : "v1.0.0";
 
-  let files = args.filter((a) => a.endsWith(".dmg"));
+  const isArtifact = (f) =>
+    (f.endsWith(".dmg") && !f.endsWith(".blockmap")) || /^glyphcore-desktop-setup-.*\.exe$/.test(f);
+  let files = args.filter(isArtifact);
   if (files.length === 0) {
     const relDir = path.join(ROOT, "apps", "desktop", "release");
     if (fs.existsSync(relDir)) {
-      files = fs
-        .readdirSync(relDir)
-        .filter((f) => f.endsWith(".dmg") && !f.endsWith(".blockmap"))
-        .map((f) => path.join(relDir, f));
+      files = fs.readdirSync(relDir).filter(isArtifact).map((f) => path.join(relDir, f));
     }
   }
   if (!files.length) {
-    console.error("未找到待上传的 DMG 文件");
+    console.error("未找到待上传的安装包文件（DMG 或 glyphcore-desktop-setup-*.exe）");
     process.exit(1);
   }
 
@@ -114,7 +120,7 @@ async function main() {
   console.log("已有资产:", assets.map((a) => a.name).join(", ") || "(无)");
 
   for (const file of files) {
-    const name = path.basename(file);
+    const name = assetNameOf(file);
     if (existing.has(name)) {
       const a = assets.find((x) => x.name === name);
       if (a) {
@@ -136,25 +142,43 @@ async function main() {
     console.log("  ✓", up.data.browser_download_url);
   }
 
-  if (!rel.data.body || !rel.data.body.includes(path.basename(files[0]))) {
-    const section = files
-      .map((f) => {
-        const name = path.basename(f);
-        const size = (fs.statSync(f).size / 1024 / 1024).toFixed(1);
-        const hash = sha256(f);
-        return `- **${name}**：[${name}](${DL}/${tag}/${name})\n  - 大小：${size} MB\n  - SHA256：\`${hash}\``;
-      })
-      .join("\n");
-    const body = (rel.data.body || "").replace(/\s*$/, "") + "\n\n### macOS 安装包（SHA256）\n" + section + "\n";
+  // 刷新 Release 说明：已存在的资产就地替换其大小/SHA256 块，新资产追加小节
+  let body = rel.data.body || "";
+  let changed = false;
+  for (const f of files) {
+    const name = assetNameOf(f);
+    let label = "macOS";
+    if (name.includes("arm64")) label = "macOS(Apple芯片)";
+    else if (name.includes("x64")) label = "macOS(Intel)";
+    if (name.endsWith(".exe")) label = "Windows";
+    const size = (fs.statSync(f).size / 1024 / 1024).toFixed(1);
+    const hash = sha256(f);
+    const url = `${DL}/${tag}/${name}`;
+    const block = `- **${label}**：[${name}](${url})\n  - 大小：${size} MB\n  - SHA256：\`${hash}\``;
+    if (body.includes(name)) {
+      // 替换该资产对应的旧块（bullet 行 + 后续缩进行）
+      const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`- \\*\\*[^*]+\\*\\*：[\\[<]?${esc}[^\\n]*(?:\\n(?:  - |  > )[^\\n]*)*`);
+      if (re.test(body)) {
+        body = body.replace(re, block);
+        changed = true;
+      }
+    } else {
+      const header = label === "Windows" ? "### Windows 安装包（SHA256）" : "### macOS 安装包（SHA256）";
+      body = body.replace(/\s*$/, "") + `\n\n${header}\n${block}\n`;
+      changed = true;
+    }
+  }
+  if (changed) {
     const upd = await jfetch(`${API}/releases/${releaseId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ body }),
     });
     if (!upd.ok) { console.error("更新说明失败:", upd.status, JSON.stringify(upd.data)); process.exit(1); }
-    console.log("✓ Release 说明已追加下载信息");
+    console.log("✓ Release 说明已刷新下载信息（大小/SHA256）");
   } else {
-    console.log("Release 说明已包含该资产，跳过说明更新");
+    console.log("Release 说明无需更新");
   }
 
   console.log("全部完成 ✅");
