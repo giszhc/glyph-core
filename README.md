@@ -60,10 +60,10 @@ pnpm dev              # 开发模式（热更新）
 
 - 官网为独立仓库（GitHub Pages 纯静态站，根目录 index.html），下载按钮使用 GitHub Releases 的 `latest` 直链，永远指向最新版。
 - 在线地址：https://giszhc.github.io/glyph-core
-- 安装包托管在 GitHub Releases；资产名带版本号（如 `glyphcore-desktop-1.0.2.exe`），发版后需同步更新官网/本 README 链接：
-  - Windows：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-1.0.2.exe
-  - macOS（Apple 芯片 M 系列，当前 v1.0.2）：https://github.com/giszhc/glyph-core/releases/download/v1.0.2/glyphcore-desktop-1.0.2-arm64.dmg
-  - macOS（Intel，当前 v1.0.2）：https://github.com/giszhc/glyph-core/releases/download/v1.0.2/glyphcore-desktop-1.0.2-x64.dmg
+- 安装包托管在 GitHub Releases；资产名带版本号（如 `glyphcore-desktop-1.0.1.exe`），发版后需同步更新官网/本 README 链接：
+  - Windows：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-1.0.1.exe
+  - macOS（Apple 芯片 M 系列，当前 v1.0.0）：https://github.com/giszhc/glyph-core/releases/download/v1.0.0/glyphcore-desktop-1.0.0-arm64.dmg
+  - macOS（Intel，当前 v1.0.0）：https://github.com/giszhc/glyph-core/releases/download/v1.0.0/glyphcore-desktop-1.0.0-x64.dmg
 - 发布流程：
   1. `pnpm dist:win`（Windows）/ `pnpm dist:mac:arm64` + `dist:mac:x64`（macOS）完成打包；
   2. `pnpm publish:application`（`scripts/publish-to-github-release.mjs`）自动：版本号递增（可 `RELEASE_VERSION` 覆盖）→ 更新 package.json 并提交 → 打 tag 推送 → 创建 GitHub Release（含详细日志：git log 区间 + SHA256）并上传安装包；需 `GITHUB_TOKEN` 或 `scripts/.github-token`（gitignored）；
