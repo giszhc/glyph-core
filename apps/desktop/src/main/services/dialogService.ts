@@ -12,23 +12,26 @@ export class DialogService {
   async openFiles(): Promise<string[]> {
     const window = this.getWindow();
     if (!window) return [];
-    // 限制只显示字体文件：ttf/otf/ttc 在 macOS 有标准 UTI，可被 NSOpenPanel 可靠匹配。
-    // woff/woff2 在 macOS 上 UTI 是动态的（dyn.*），放进 filters 可能干扰整体匹配导致
-    // 其它类型灰显（实测 ttc 曾被误灰显），故不放入 filters；woff/woff2 文件仍可通过
-    // 下方「所有文件」选项选择（选择后由 scan 阶段 SUPPORTED_EXTS 严格过滤）。
+    // 平台分支：
+    // - Windows/Linux：扩展名匹配稳定，5 种输入格式全部列入（ttf/otf/woff/woff2/ttc），
+    //   用户在「字体文件」下拉里直接选 woff/woff2，无需切到「所有文件」；
+    // - macOS：ttf/otf/ttc 有标准 UTI（public.truetype-font / public.opentype-font / public.collection），
+    //   而 woff/woff2 在 NSOpenPanel 是动态 dyn.* UTI，放进 filters 会让其它类型被误灰显
+    //   （历史实测：放 woff 后 ttc 被错误禁用），故仅列 3 种；woff/woff2 仍可通过「所有文件」
+    //   选项选择（选择后由 scan 阶段 SUPPORTED_EXTS 严格过滤，不会丢失功能）。
+    const isMac = process.platform === "darwin";
     const result = await dialog.showOpenDialog(window, {
       title: "选择字体文件",
       properties: ["openFile", "multiSelections"],
-      filters: [
-        {
-          name: "字体文件",
-          extensions: ["ttf", "otf", "ttc"]
-        },
-        {
-          name: "所有文件",
-          extensions: ["*"]
-        }
-      ]
+      filters: isMac
+        ? [
+            { name: "字体文件", extensions: ["ttf", "otf", "ttc"] },
+            { name: "所有文件", extensions: ["*"] }
+          ]
+        : [
+            { name: "字体文件", extensions: ["ttf", "otf", "woff", "woff2", "ttc"] },
+            { name: "所有文件", extensions: ["*"] }
+          ]
     });
     return result.canceled ? [] : result.filePaths;
   }
