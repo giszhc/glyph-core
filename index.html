@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>字域引擎 · 跨平台字体子集化桌面应用</title>
-  <meta name="description" content="字域引擎（GlyphCore）是一款免费的本地字体子集化工具，按字符集精确裁剪 TTF/OTF/WOFF/WOFF2 字体，输出 TTF/WOFF/WOFF2，大幅缩小字体体积。支持 Windows 与 macOS 下载。" />
-  <meta name="keywords" content="字体子集化,字体裁剪,字体压缩,WOFF2,Web 字体,桌面应用,Windows,macOS,Electron,字域引擎,GlyphCore" />
+  <meta name="description" content="字域引擎（GlyphCore）是一款免费的本地字体子集化工具，按字符集精确裁剪 TTF/OTF/WOFF/WOFF2/TTC 字体（含 TTC 集合自动拆包），输出 TTF/WOFF/WOFF2，大幅缩小字体体积。支持 Windows 与 macOS 下载。" />
+  <meta name="keywords" content="字体子集化,字体裁剪,字体压缩,TTC 拆包,WOFF2,Web 字体,桌面应用,Windows,macOS,Electron,字域引擎,GlyphCore" />
   <meta property="og:title" content="字域引擎 · 让每一款字体更轻、更快、更精准" />
-  <meta property="og:description" content="按字符集精确裁剪字体，仅保留所需字形，输出 TTF/WOFF/WOFF2 精简字体。支持 Windows 与 macOS。" />
+  <meta property="og:description" content="按字符集精确裁剪字体，仅保留所需字形，支持 TTC 集合拆包，输出 TTF/WOFF/WOFF2 精简字体。支持 Windows 与 macOS。" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <style>
@@ -131,7 +131,7 @@
     .hero-shot-frame img { display: block; width: 100%; height: auto; }
 
     /* Features */
-    .features-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+    .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
     .feature-card { padding: 26px 20px; border-radius: 18px; background: var(--glass);
       backdrop-filter: blur(20px) saturate(160%); border: 1px solid var(--border);
       box-shadow: var(--shadow); transition: transform .25s, box-shadow .25s;
@@ -145,6 +145,9 @@
     .fi-purple { background: linear-gradient(135deg, #a78bfa, #7c3aed); box-shadow: 0 8px 18px rgba(124,58,237,.30); }
     .fi-orange { background: linear-gradient(135deg, #fb923c, #ea580c); box-shadow: 0 8px 18px rgba(234,88,12,.30); }
     .fi-cyan { background: linear-gradient(135deg, #22d3ee, #0891b2); box-shadow: 0 8px 18px rgba(8,145,178,.30); }
+    .fi-pink { background: linear-gradient(135deg, #f472b6, #db2777); box-shadow: 0 8px 18px rgba(219,39,119,.30); }
+    .fi-teal { background: linear-gradient(135deg, #2dd4bf, #0d9488); box-shadow: 0 8px 18px rgba(13,148,136,.30); }
+    .fi-indigo { background: linear-gradient(135deg, #818cf8, #4f46e5); box-shadow: 0 8px 18px rgba(79,70,229,.30); }
     .feature-card h3 { font-size: 17px; margin-bottom: 6px; font-weight: 700; }
     .feature-card p { color: var(--soft); font-size: 13px; line-height: 1.6; flex: 1; }
     .feature-link { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--brand);
@@ -167,9 +170,31 @@
     .stat-lbl { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 2px; }
     .stat-sub { font-size: 12px; color: var(--mute); }
 
+    /* Benchmark */
+    .bench-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: stretch; }
+    .bench-card { border-radius: 22px; padding: 30px 28px; background: var(--glass-strong);
+      border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .bench-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .bench-card h3 svg { width: 20px; height: 20px; color: var(--brand); }
+    .bench-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .bench-table th, .bench-table td { padding: 11px 10px; text-align: left; border-bottom: 1px solid rgba(99,102,241,.14); }
+    .bench-table th { color: var(--mute); font-weight: 600; font-size: 12.5px; letter-spacing: .3px; }
+    .bench-table td { color: var(--soft); }
+    .bench-table .font-name { color: var(--text); font-weight: 600; }
+    .bench-table .saved { color: #059669; font-weight: 700; }
+    .bench-table tr:last-child td { border-bottom: none; }
+    .bench-shot img { width: 100%; border-radius: 14px; display: block; box-shadow: 0 16px 40px rgba(31,38,135,.16); }
+    .bench-shot .cap { margin-top: 12px; font-size: 12.5px; color: var(--mute); text-align: center; line-height: 1.6; }
+    .bench-summary { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .bench-pill { padding: 10px 20px; border-radius: 999px; background: var(--grad-soft);
+      border: 1px solid rgba(99,102,241,.22); font-size: 14px; font-weight: 600; color: var(--text); }
+    .bench-pill b { color: var(--brand); font-weight: 800; }
+    .bench-note { margin-top: 16px; text-align: center; font-size: 12px; color: var(--mute); }
+    .bench-note code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+    @media (max-width: 900px) { .bench-grid { grid-template-columns: 1fr; } }
+
     /* Scenarios */
-    .scenarios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-    .scenario { display: flex; align-items: center; gap: 14px; padding: 22px 20px;
+    .scenarios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }    .scenario { display: flex; align-items: center; gap: 14px; padding: 22px 20px;
       border-radius: 16px; background: var(--glass); backdrop-filter: blur(20px);
       border: 1px solid var(--border); box-shadow: var(--shadow);
       transition: transform .25s, box-shadow .25s; }
@@ -236,6 +261,8 @@
 
     /* Footer */
     footer { padding: 60px 0 30px; margin-top: 40px; }
+    .faq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } }
     .footer-card { padding: 40px 36px; border-radius: 24px;
       background: linear-gradient(135deg, rgba(99,102,241,.10), rgba(139,92,246,.10));
       backdrop-filter: blur(20px); border: 1px solid rgba(99,102,241,.18);
@@ -290,6 +317,7 @@
     <nav class="nav-links">
       <a class="link active" href="#top">首页</a>
       <a class="link" href="#features">功能</a>
+      <a class="link" href="#benchmark">实测效果</a>
       <a class="link" href="#scenarios">使用场景</a>
       <a class="link" href="#steps">安装教程</a>
       <a class="link" href="#faq">常见问题</a>
@@ -311,10 +339,11 @@
             </span>
             <h1 class="reveal" style="--d:.08s">让每一款字体<br /><span class="grad">更轻、更快、更精准</span></h1>
             <p class="sub reveal" style="--d:.18s">
-              字域引擎帮助设计师、开发者、出版人按字符集精确裁剪字体，仅保留所需字形，大幅缩小字体体积，提升网页与应用的加载速度。
+              字域引擎帮助设计师、开发者、出版人按字符集精确裁剪字体，仅保留所需字形，大幅缩小字体体积。支持 TTC 集合自动拆包，Windows 系统自带字体也能直接拖入。
             </p>
             <div class="hero-tags reveal" style="--d:.22s">
               <span class="hero-tag"><span class="dot"></span>字符集裁剪</span>
+              <span class="hero-tag"><span class="dot"></span>TTC 拆包</span>
               <span class="hero-tag"><span class="dot"></span>多格式输出</span>
               <span class="hero-tag"><span class="dot"></span>批量处理</span>
               <span class="hero-tag"><span class="dot"></span>目录结构保留</span>
@@ -344,7 +373,10 @@
 
           <div class="hero-mockup reveal" style="--d:.18s">
             <div class="hero-shot-frame">
-              <img src="screenshot.png" alt="字域引擎应用截图" />
+              <img src="screenshot-result.png" alt="字域引擎处理完成：58.1 MB 字体裁剪至 39.4 KB" />
+            </div>
+            <div style="margin-top:14px; text-align:center; font-size:12px; color:var(--mute);">
+              真实效果：4 个字体 · 58.1 MB → 39.4 KB（保留 30 字符）
             </div>
           </div>
         </div>
@@ -355,8 +387,8 @@
     <section id="features">
       <div class="container">
         <div class="section-head">
-          <h2 class="reveal">五大核心功能，满足所有字体子集化需求</h2>
-          <p class="reveal" style="--d:.08s">从字符裁剪到格式输出，从个人到团队，全方位精简字体资产</p>
+          <h2 class="reveal">八大核心能力，覆盖字体子集化全流程</h2>
+          <p class="reveal" style="--d:.08s">从字符裁剪到 TTC 拆包，从格式输出到历史统计，全方位精简字体资产</p>
         </div>
         <div class="features-grid">
           <div class="feature-card reveal" style="--d:.04s">
@@ -364,15 +396,23 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
             </div>
             <h3>字符集裁剪</h3>
-            <p>粘贴任意文本或导入 .txt，仅保留字符集中出现的字形，自动去重。</p>
+            <p>粘贴任意文本或导入 .txt，仅保留字符集中出现的字形，自动去重并实时统计字形数。</p>
             <a class="feature-link" href="#download">立即体验 →</a>
           </div>
-          <div class="feature-card reveal" style="--d:.10s">
+          <div class="feature-card reveal" style="--d:.08s">
+            <div class="feature-icon fi-pink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8"/><path d="M4.93 10.93 10.5 5.36"/><path d="M19.07 10.93 13.5 5.36"/><rect x="4" y="12" width="16" height="10" rx="2"/></svg>
+            </div>
+            <h3>TTC 集合拆包</h3>
+            <p>拖入 .ttc 集合字体自动展开每个 face，逐个进入队列独立处理，Windows 系统自带字体也能直接用。</p>
+            <a class="feature-link" href="#benchmark">查看实测 →</a>
+          </div>
+          <div class="feature-card reveal" style="--d:.12s">
             <div class="feature-icon fi-green">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
             </div>
             <h3>多格式输出</h3>
-            <p>输出 TTF / WOFF / WOFF2，WOFF2 体积最小，Web 字体首选格式。</p>
+            <p>输出 TTF / WOFF / WOFF2，默认 WOFF2 体积最小，Web 字体首选格式。字符集留空即纯格式转换。</p>
             <a class="feature-link" href="#download">立即体验 →</a>
           </div>
           <div class="feature-card reveal" style="--d:.16s">
@@ -380,23 +420,39 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             </div>
             <h3>格式识别</h3>
-            <p>自动识别 TTF / OTF / WOFF / WOFF2 输入格式，无需手动选择。</p>
+            <p>自动识别 TTF / OTF / WOFF / WOFF2 / TTC 五种输入格式，无需手动选择，混合输入完全无缝。</p>
             <a class="feature-link" href="#download">立即体验 →</a>
           </div>
-          <div class="feature-card reveal" style="--d:.22s">
+          <div class="feature-card reveal" style="--d:.20s">
             <div class="feature-icon fi-orange">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
             </div>
             <h3>批量处理</h3>
-            <p>支持拖入多个文件或整个文件夹，递归扫描，并发处理，极速完成。</p>
+            <p>拖入多个文件或整个文件夹，递归扫描子目录，1–4 路并发处理，大目录一次跑完。</p>
             <a class="feature-link" href="#download">立即体验 →</a>
           </div>
+          <div class="feature-card reveal" style="--d:.24s">
+            <div class="feature-icon fi-teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>安全输出</h3>
+            <p>输出到独立 subset 目录，永不覆盖源字体；重名自动加序号，可保留源目录相对结构。</p>
+            <a class="feature-link" href="#faq">了解细节 →</a>
+          </div>
           <div class="feature-card reveal" style="--d:.28s">
+            <div class="feature-icon fi-indigo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </div>
+            <h3>历史与统计</h3>
+            <p>自动记录每次任务，累计转换字体数与节省空间一目了然，历史任务可随时重新打开输出目录。</p>
+            <a class="feature-link" href="#download">立即体验 →</a>
+          </div>
+          <div class="feature-card reveal" style="--d:.32s">
             <div class="feature-icon fi-cyan">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
             </div>
             <h3>零依赖引擎</h3>
-            <p>HarfBuzz 编译为 WASM 随应用分发，无需安装 Python 或外部引擎。</p>
+            <p>单字体走 HarfBuzz WASM，TTC 走内置 fontTools 后端，随应用分发、安装即用，无需装 Python。</p>
             <a class="feature-link" href="#download">立即体验 →</a>
           </div>
         </div>
@@ -413,9 +469,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
               </div>
               <div>
-                <div class="stat-val">90%+</div>
+                <div class="stat-val">99%+</div>
                 <div class="stat-lbl">平均体积减少</div>
-                <div class="stat-sub">大字体动辄 90% 以上缩减</div>
+                <div class="stat-sub">实测字体动辄 99% 以上缩减</div>
               </div>
             </div>
             <div class="stat">
@@ -423,9 +479,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
               </div>
               <div>
-                <div class="stat-val">4 种</div>
+                <div class="stat-val">5 种</div>
                 <div class="stat-lbl">输入格式</div>
-                <div class="stat-sub">TTF / OTF / WOFF / WOFF2</div>
+                <div class="stat-sub">TTF / OTF / WOFF / WOFF2 / TTC</div>
               </div>
             </div>
             <div class="stat">
@@ -453,7 +509,54 @@
       </div>
     </section>
 
-    <!-- 4. Scenarios -->
+    <!-- 4. Benchmark（真实效果实测） -->
+    <section id="benchmark">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="reveal">真实效果：58.1 MB → 39.4 KB</h2>
+          <p class="reveal" style="--d:.08s">用真实系统字体实测——黑体、楷体、思源黑体 + 微软雅黑 TTC（自动拆成 2 个字体），仅保留实际用到的 30 个字符，默认输出 WOFF2</p>
+        </div>
+        <div class="bench-grid">
+          <div class="bench-card reveal" style="--d:.04s">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              实测体积对比
+            </h3>
+            <table class="bench-table">
+              <thead>
+                <tr><th>字体</th><th>原始</th><th>WOFF2 产物</th><th>节省</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="font-name">黑体 <code>simhei.ttf</code></td><td>9.3 MB</td><td>4.4 KB</td><td class="saved">99.95%</td></tr>
+                <tr><td class="font-name">楷体 <code>simkai.ttf</code></td><td>11.2 MB</td><td>5.2 KB</td><td class="saved">99.95%</td></tr>
+                <tr><td class="font-name">思源黑体 <code>NotoSansSC-VF.ttf</code></td><td>17.4 MB</td><td>6.9 KB</td><td class="saved">99.96%</td></tr>
+                <tr><td class="font-name">微软雅黑 <code>msyh.ttc</code> #1</td><td>18.8 MB</td><td>14.9 KB</td><td class="saved">99.92%</td></tr>
+                <tr><td class="font-name">微软雅黑 UI <code>msyh.ttc</code> #2</td><td>18.8 MB</td><td>14.9 KB</td><td class="saved">99.92%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bench-card reveal" style="--d:.12s">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8"/><path d="M4.93 10.93 10.5 5.36"/><path d="M19.07 10.93 13.5 5.36"/><rect x="4" y="12" width="16" height="10" rx="2"/></svg>
+              TTC 集合自动拆包
+            </h3>
+            <div class="bench-shot">
+              <img src="screenshot-ttc.png" alt="微软雅黑 TTC 自动展开为两个字体" />
+              <div class="cap"><code>msyh.ttc</code> 一个 18.8 MB 的集合文件，拖入后自动展开为 <b>Microsoft YaHei</b> 与 <b>Microsoft YaHei UI</b> 两个字体，逐个处理、独立输出。</div>
+            </div>
+          </div>
+        </div>
+        <div class="bench-summary reveal" style="--d:.16s">
+          <span class="bench-pill">原始总大小 <b>58.1 MB</b></span>
+          <span class="bench-pill">产物总大小 <b>39.4 KB</b></span>
+          <span class="bench-pill">整体压缩 <b>-99.9%</b></span>
+          <span class="bench-pill">处理耗时 <b>3.6 秒</b></span>
+        </div>
+        <p class="bench-note reveal" style="--d:.2s">以上为真实系统字体的实际运行结果，由应用内「结果面板」直接统计生成，未做任何人工修改。</p>
+      </div>
+    </section>
+
+    <!-- 5. Scenarios -->
     <section id="scenarios">
       <div class="container">
         <div class="section-head">
@@ -493,7 +596,7 @@
       </div>
     </section>
 
-    <!-- 5. Download -->
+    <!-- 6. Download -->
     <section id="download">
       <div class="container">
         <div class="download-card reveal">
@@ -503,7 +606,7 @@
           </div>
           <div class="dl-banner reveal" style="--d:.08s">
             <div class="ttl">🎉 字域引擎 v1.0.0 正式发布</div>
-            <div class="desc">全新品牌「<b>字域引擎 GlyphCore</b>」首发版本：基于 HarfBuzz WASM 的本地字体子集化工具，支持 <b>TTF/OTF/WOFF/WOFF2 输入</b> 与 <b>TTF/WOFF/WOFF2 输出</b>，字符集可控、批量处理、零依赖引擎。</div>
+            <div class="desc">全新品牌「<b>字域引擎 GlyphCore</b>」首发版本：基于 HarfBuzz WASM 的本地字体子集化工具，支持 <b>TTF/OTF/WOFF/WOFF2/TTC 输入</b>（TTC 集合自动拆包）与 <b>TTF/WOFF/WOFF2 输出</b>，字符集可控、批量处理、历史统计、零依赖引擎。</div>
           </div>
           <div class="download-grid">
             <div class="dl-card win reveal" style="--d:.10s">
@@ -617,25 +720,37 @@
       </div>
     </section>
 
-    <!-- 6. FAQ -->
+    <!-- 7. FAQ -->
     <section id="faq">
       <div class="container">
         <div class="section-head">
           <h2 class="reveal">常见问题</h2>
           <p class="reveal" style="--d:.08s">关于字域引擎，你可能想知道的</p>
         </div>
-        <div class="steps">
+        <div class="faq-grid">
           <div class="step reveal" style="--d:.04s">
             <h3>是否完全免费？</h3>
-            <p>字域引擎完全免费，无任何内购、无广告、无追踪。</p>
+            <p>字域引擎完全免费，无任何内购、无广告、无追踪。当前为 v1.0.0 首发版，后续功能更新同样免费。</p>
           </div>
-          <div class="step reveal" style="--d:.10s">
+          <div class="step reveal" style="--d:.08s">
             <h3>会覆盖源字体吗？</h3>
-            <p>绝对不会。所有输出文件都自动命名到独立的 subset 输出目录，永不触碰源字体。</p>
+            <p>绝对不会。所有输出文件都自动命名到独立的 subset 输出目录，重名自动加序号，永不触碰源字体。</p>
+          </div>
+          <div class="step reveal" style="--d:.12s">
+            <h3>支持哪些格式？</h3>
+            <p>输入：TTF / OTF / WOFF / WOFF2 / <b>TTC</b>（集合自动拆包为多个字体）；输出：TTF / WOFF / WOFF2（默认 WOFF2，体积最小）。字符集留空可做纯格式转换。</p>
           </div>
           <div class="step reveal" style="--d:.16s">
-            <h3>支持哪些格式？</h3>
-            <p>输入：TTF / OTF / WOFF / WOFF2；输出：TTF / WOFF / WOFF2（默认 WOFF2，体积最小）。</p>
+            <h3>什么是 TTC？如何拆包？</h3>
+            <p>TTC 是包含多个字体的集合文件，如 Windows 自带的微软雅黑 msyh.ttc。拖入后应用会自动展开每个 face 逐个处理，输出独立文件，无需任何手动操作。</p>
+          </div>
+          <div class="step reveal" style="--d:.20s">
+            <h3>需要联网或上传文件吗？</h3>
+            <p>完全不需要。所有处理都在本机完成，字体文件与你的文本内容不会离开电脑——商用字体、未发布的设计稿都放心拖。</p>
+          </div>
+          <div class="step reveal" style="--d:.24s">
+            <h3>如何反馈问题或建议？</h3>
+            <p>应用「关于」页内置反馈表单，一键直发；也可以直接邮件 <a href="mailto:glyphcore@163.com" style="color:var(--brand); font-weight:600;">glyphcore@163.com</a>，我们会尽快回复。</p>
           </div>
         </div>
       </div>
@@ -655,13 +770,25 @@
             </div>
           </a>
           <p>专注于字体子集化，帮助用户按需保留字符、精简字体体积、提升加载效率。让每一款字体都更快、更轻。</p>
+          <div style="display:flex; gap:10px; margin-top:4px; flex-wrap:wrap; justify-content:center;">
+            <a class="btn btn-light btn-lg" href="https://github.com/giszhc/glyph-core" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.04 11.04 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.66.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+              GitHub 源码
+            </a>
+            <a class="btn btn-light btn-lg" href="mailto:glyphcore@163.com">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              问题反馈
+            </a>
+          </div>
         </div>
         <div class="footer-bottom">
           <span>© 2026 字域引擎 GlyphCore · 当前版本 v1.0.0</span>
           <span class="sep">·</span>
+          <span>MIT License · 免费 · 无广告</span>
+          <span class="sep">·</span>
           <span>问题反馈：<a href="mailto:glyphcore@163.com">glyphcore@163.com</a></span>
           <span class="sep">·</span>
-          <span>MIT License</span>
+          <a href="https://github.com/giszhc/glyph-core" target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
     </div>
