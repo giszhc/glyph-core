@@ -41,6 +41,23 @@ const RELEASES_API = "https://api.github.com/repos/giszhc/glyph-core/releases/la
  */
 const USER_AGENT = "glyphcore-desktop-updater/1.0";
 
+/**
+ * 国内镜像加速：ghproxy（社区维护）。对 GitHub Releases 资产直链镜像，
+ * 大陆环境下通常从直连几十 KB/s 提到 1–3 MB/s。仅对
+ * `github.com/<owner>/<repo>/releases/download/` 路径生效，其他 URL 原样返回。
+ */
+const GHPROXY_PREFIX = "https://mirror.ghproxy.com/";
+const GITHUB_ASSET_RX = /^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\//;
+function buildMirrorUrl(url: string): string {
+  if (!GITHUB_ASSET_RX.test(url)) return url;
+  return GHPROXY_PREFIX + url;
+}
+
+/** 安装包下载超时（5 分钟）：覆盖默认 socket idle 60s。
+ *  大陆 GitHub 直链 ~80 MB NSIS 安装包常被限速 / 偶发断流，
+ *  60 秒内下不完很常见，因此放宽到 5 分钟。 */
+const DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+
 interface GitHubAsset {
   name?: string;
   browser_download_url?: string;
@@ -193,17 +210,20 @@ export class UpdateService {
  * 下载并静默安装新版本（Windows NSIS /S）。
  * macOS 不支持命令行静默安装，改为打开浏览器下载对应架构（arm64/x64）的 DMG，
  * 提示用户手动拖入「应用程序」完成安装。
- *  下载走 GitHub Releases 资产直链（浏览器下载/静默下载均可用）。 */
+ *  下载走 GitHub Releases 资产直链（浏览器下载/静默下载均可用）。
+ *  主源失败时自动切 ghproxy 镜像重试一次，缓解大陆网络下 GitHub 直链慢速 / 偶发断流。
+ *  用户取消永远不触发 fallback，立即静默关闭弹窗。 */
   async install(): Promise<void> {
     const result = await this.check();
     if (!result.hasUpdate || !result.downloadUrl) {
       throw new Error("没有可安装的更新");
     }
     if (process.platform !== "win32") {
-      // macOS：打开浏览器下载对应架构的 DMG（release 资产直链），用户手动安装
-      logInfo("update", `macOS 不支持静默安装，打开浏览器下载：${result.downloadUrl}`);
+      // macOS：打开浏览器下载对应架构的 DMG（release 资产直链，走镜像加速）
+      const dl = buildMirrorUrl(result.downloadUrl);
+      logInfo("update", `macOS 不支持静默安装，打开浏览器下载：${dl}`);
       try {
-        await shell.openExternal(result.downloadUrl);
+        await shell.openExternal(dl);
         logInfo("update", "已打开浏览器开始下载 DMG");
         this.push({
           phase: "error",
@@ -221,59 +241,88 @@ export class UpdateService {
       os.tmpdir(),
       `glyphcore-desktop-setup-${result.latestVersion}.exe`
     );
-    logInfo("update", `开始下载更新：${result.downloadUrl} → ${target}`);
+    // 主源 → ghproxy 镜像依次重试；任一源成功即启动安装器，失败时换下一源
+    const sources = [result.downloadUrl, buildMirrorUrl(result.downloadUrl)];
+    logInfo("update", `开始下载更新：计划尝试 ${sources.length} 个源，目标 ${target}`);
     // 取消控制器：渲染层「取消」时中止下载；取消后不再推送事件，弹窗保持关闭
     const controller = new AbortController();
     this.downloadAbort = controller;
-    try {
-      // 开始下载前先推送一次 downloading（附带直链，渲染层用于「在浏览器中下载」外链）
-      this.push({ phase: "downloading", received: 0, total: 0, percent: 0, downloadUrl: result.downloadUrl });
-      await this.downloadFile(result.downloadUrl, target, controller.signal);
-      const stat = fs.statSync(target);
-      if (stat.size < 1024 * 1024) {
-        throw new Error("下载的安装包无效（文件过小）");
-      }
-      logInfo("update", `下载完成（${stat.size} 字节），启动安装器…`);
-      // NSIS 静默安装：/S 不弹向导；安装完成后自动启动新版本（默认行为）。
-      // detached + unref：安装器独立于本进程运行，随后本应用退出。
-      const child = spawn(target, ["/S"], {
-        detached: true,
-        stdio: "ignore"
-      });
-      child.unref();
-      // 让渲染层有足够时间收到推送，再退出应用
-      setTimeout(() => {
-        app.quit();
-      }, 800);
-    } catch (err) {
-      // 用户取消下载：静默结束（不弹错误、不推送事件，避免弹窗重新打开）
-      if (err instanceof Error && err.name === "AbortError") {
-        logInfo("update", "下载已被用户取消");
-        this.downloadAbort = null;
-        try {
-          if (fs.existsSync(target)) fs.unlinkSync(target);
-        } catch {
-          // 清理失败可忽略
+
+    let lastError: Error | null = null;
+    for (const url of sources) {
+      try {
+        await this.downloadAndLaunchInstaller(url, target, controller.signal);
+        return; // 任一源成功即返回
+      } catch (err) {
+        // 用户取消下载：不重试、保持现有"静默关闭弹窗"行为（promise resolve 而非 reject，
+        // 因此 UpdateModal 的 .catch 不会弹错 toast）
+        if (err instanceof Error && err.name === "AbortError") {
+          logInfo("update", "下载已被用户取消");
+          this.downloadAbort = null;
+          try {
+            if (fs.existsSync(target)) fs.unlinkSync(target);
+          } catch {
+            // 清理失败可忽略
+          }
+          return;
         }
-        return;
+        const message = err instanceof Error ? err.message : String(err);
+        logInfo("update", `源 ${url} 失败：${message}`);
+        lastError = err instanceof Error ? err : new Error(message);
       }
-      // 自动下载失败：提示版本过旧 + 打开官网重新下载
-      const message = err instanceof Error ? err.message : "下载更新失败";
-      const isNetworkIssue = /HTTP\s*403|HTTP\s*429|ENOTFOUND|ETIMEDOUT|ECONNRESET/i.test(message);
-      logInfo("update", `自动下载失败（${message}），isNetworkIssue=${isNetworkIssue}`);
-      if (isNetworkIssue) {
-        try {
-          await shell.openExternal(OFFICIAL_SITE_URL);
-          logInfo("update", `已打开官网：${OFFICIAL_SITE_URL}`);
-        } catch (openErr) {
-          logInfo("update", `打开官网失败：${openErr instanceof Error ? openErr.message : String(openErr)}`);
-        }
-        throw new Error(
-          `当前版本过旧，自动更新暂不可用。已为你打开官网（${OFFICIAL_SITE_URL}），请下载最新版本重新安装。`
+    }
+    // 所有源都失败：网络类错误触发"开官网"兜底；其他错误原样向上抛
+    this.downloadAbort = null;
+    const finalMessage = lastError?.message ?? "下载更新失败";
+    const isNetworkIssue = /HTTP\s*403|HTTP\s*429|ENOTFOUND|ETIMEDOUT|ECONNRESET|下载更新超时/i.test(
+      finalMessage
+    );
+    logInfo("update", `所有源都失败（${finalMessage}），isNetworkIssue=${isNetworkIssue}`);
+    if (isNetworkIssue) {
+      try {
+        await shell.openExternal(OFFICIAL_SITE_URL);
+        logInfo("update", `已打开官网：${OFFICIAL_SITE_URL}`);
+      } catch (openErr) {
+        logInfo(
+          "update",
+          `打开官网失败：${openErr instanceof Error ? openErr.message : String(openErr)}`
         );
       }
-      throw err;
+      throw new Error(
+        `当前版本过旧，自动更新暂不可用。已为你打开官网（${OFFICIAL_SITE_URL}），请下载最新版本重新安装。`
+      );
     }
+    throw lastError ?? new Error("下载更新失败");
+  }
+
+  /**
+   * 下载单个源的安装包并启动 NSIS 静默安装器。失败抛错，由 install() 决定是否换源 / 兜底。
+   */
+  private async downloadAndLaunchInstaller(
+    url: string,
+    target: string,
+    signal: AbortSignal
+  ): Promise<void> {
+    logInfo("update", `下载自 ${url} → ${target}`);
+    // 开始下载前先推送一次 downloading（附带直链，渲染层用于「在浏览器中下载」外链）
+    this.push({ phase: "downloading", received: 0, total: 0, percent: 0, downloadUrl: url });
+    await this.downloadFile(url, target, signal);
+    const stat = fs.statSync(target);
+    if (stat.size < 1024 * 1024) {
+      throw new Error("下载的安装包无效（文件过小）");
+    }
+    logInfo("update", `下载完成（${stat.size} 字节），启动安装器…`);
+    // NSIS 静默安装：/S 不弹向导；安装完成后自动启动新版本（默认行为）。
+    // detached + unref：安装器独立于本进程运行，随后本应用退出。
+    const child = spawn(target, ["/S"], {
+      detached: true,
+      stdio: "ignore"
+    });
+    child.unref();
+    // 让渲染层有足够时间收到推送，再退出应用
+    setTimeout(() => {
+      app.quit();
+    }, 800);
   }
 
   /** 取消进行中的更新下载（渲染层「取消」按钮调用） */
@@ -320,7 +369,7 @@ export class UpdateService {
         });
         res.pipe(file);
       });
-      req.setTimeout(60_000, () => {
+      req.setTimeout(DOWNLOAD_TIMEOUT_MS, () => {
         req.destroy(new Error("下载更新超时"));
       });
       // 支持渲染层「取消」：abort 时销毁请求、清理半成品并 reject（AbortError，install() 静默处理）

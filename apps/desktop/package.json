@@ -1,6 +1,6 @@
 {
   "name": "glyphcore-desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "字域引擎桌面端（GlyphCore）",
   "main": "out/main/index.js",
