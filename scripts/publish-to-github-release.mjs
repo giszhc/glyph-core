@@ -51,6 +51,14 @@ const legacyDir = path.join(repoRoot, "..", "application-software", "字域引�
 // 系统 Git 位于 C:/Program Files/Git/bin/git.exe；可用环境变量 GIT_BIN 覆盖）
 const GIT = process.env.GIT_BIN || "C:/Program Files/Git/bin/git.exe";
 
+/** 双仓架构（2026-08-18 起）：
+ *   - origin（code 仓）：giszhc/glyph-core-source，承载源码 / main 分支
+ *   - deploy（release 仓）：giszhc/glyph-core，仅放 tag + GitHub Release / 安装包
+ *  tag 必须推到 deploy 仓，GitHub Release 才会挂到 release 仓的页面。
+ *  可通过环境变量 DEPLOY_REMOTE / DEPLOY_REPO_URL 覆盖。 */
+const DEPLOY_REMOTE = process.env.DEPLOY_REMOTE || "deploy";
+const DEPLOY_REPO_URL = process.env.DEPLOY_REPO_URL || "git@github.com:giszhc/glyph-core.git";
+
 // ---- 工具函数 ----
 function log(msg) {
   console.log(`[publish:application] ${msg}`);
@@ -145,12 +153,23 @@ if (desktopPkg.version !== version) {
 }
 
 // ---- 4. 打 tag 并推送 ----
+// 配置 release 仓的 deploy remote（已存在则忽略）
+try {
+  const existing = run(`"${GIT}" -C "${repoRoot}" remote get-url "${DEPLOY_REMOTE}"`).trim();
+  if (existing !== DEPLOY_REPO_URL) {
+    log(`已有 remote "${DEPLOY_REMOTE}" -> ${existing}，与预期 ${DEPLOY_REPO_URL} 不一致，仍沿用现有配置`);
+  }
+} catch {
+  run(`"${GIT}" -C "${repoRoot}" remote add "${DEPLOY_REMOTE}" "${DEPLOY_REPO_URL}"`);
+  log(`已添加 remote：${DEPLOY_REMOTE} -> ${DEPLOY_REPO_URL}`);
+}
 const tagExists = run(`"${GIT}" -C "${repoRoot}" tag -l "${tag}"`).trim().length > 0;
 if (!tagExists) {
   try {
     run(`"${GIT}" -C "${repoRoot}" tag "${tag}"`);
-    run(`"${GIT}" -C "${repoRoot}" push origin "${tag}"`);
-    log(`已创建并推送 tag：${tag}`);
+    // tag 必须推到 release 仓，GitHub Release API 才会挂到正确仓库
+    run(`"${GIT}" -C "${repoRoot}" push "${DEPLOY_REMOTE}" "${tag}"`);
+    log(`已创建并推送 tag：${tag} -> ${DEPLOY_REMOTE}`);
   } catch (err) {
     // 本地 tag 写入被锁时：GitHub API 创建 Release 会自动创建同名 tag（指向默认分支 HEAD），不阻断
     log(`警告：本地 tag 创建/推送失败（${err.message.split("\n")[0]}），将由 GitHub API 自动创建 tag ${tag}`);
