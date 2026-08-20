@@ -10,12 +10,13 @@
 
 - **批量子集化**：支持单个字体、多个字体或整个文件夹（可递归子目录）。
 - **字符集可控**：粘贴任意文本或导入 .txt，仅保留字符集中出现的字形。
-- **多格式输出**：TTF（sfnt）/ WOFF / WOFF2，默认 WOFF2（体积最小）。
+- **多格式输入**：TTF / OTF / WOFF / WOFF2 / TTC（含字体集合自动展开为单字体）；输出 TTF（sfnt）/ WOFF / WOFF2，默认 WOFF2（体积最小）。
+- **TTC 集合展开**：.ttc 一拖即自动列出内含每个 face，逐个进入队列、独立处理（Python + fontTools 后端）。
 - **目录结构保留**：输出时可选保留源字体的相对目录层级。
 - **并发处理**：可配置同时处理的字体数量（1–4）。
 - **安全输出**：输出到独立目录（默认源目录旁 subset），自动去重命名，永不覆盖源字体。
 - **自动打开**：任务结束后可自动打开输出目录。
-- **零依赖引擎**：HarfBuzz 编译为 WASM 随应用分发，无 Python / 无外部二进制 / 无需安装。
+- **双引擎后端**：单字体走 HarfBuzz 编译的 WASM（纯 JS）；TTC 集合走 Python + fontTools（PyInstaller 单文件打包，用户端无需装 Python）。
 
 ## 项目结构
 
@@ -53,16 +54,16 @@ pnpm dev              # 开发模式（热更新）
 
 - `subset-font` 族（harfbuzzjs 含 `hb-subset.wasm`）在 `electron.vite.config.ts` 的 main 中设为 external，运行时从 node_modules 解析；
 - `electron-builder.yml` 对 `subset-font / harfbuzzjs / wawoff2` 做了 `asarUnpack`，确保 wasm 以真实文件存在；
-- 输入格式：TTF / OTF / WOFF / WOFF2（TTC 集合暂不支持）；输出格式：TTF / WOFF / WOFF2。
+- 输入格式：TTF / OTF / WOFF / WOFF2 / TTC（集合自动展开为单字体逐个处理）；输出格式：TTF / WOFF / WOFF2。
 
 ## 官网与安装包发布
 
 - 官网为独立仓库（GitHub Pages 纯静态站，根目录 index.html），下载按钮使用 GitHub Releases 的 `latest` 直链，永远指向最新版。
 - 在线地址：https://giszhc.github.io/glyph-core
-- 安装包托管在 GitHub Releases；资产名带版本号（如 `glyphcore-desktop-1.0.0.exe`），latest 直链文件名随版本变化，发版后需同步更新官网/本 README 链接：
-  - Windows：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-1.0.0.exe
-  - macOS（Apple 芯片 M 系列）：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-arm64-1.0.0.dmg
-  - macOS（Intel）：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-x64-1.0.0.dmg
+- 安装包托管在 GitHub Releases；资产名带版本号（如 `glyphcore-desktop-1.0.1.exe`），发版后需同步更新官网/本 README 链接：
+  - Windows：https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-1.0.1.exe
+  - macOS（Apple 芯片 M 系列，当前 v1.0.0）：https://github.com/giszhc/glyph-core/releases/download/v1.0.0/glyphcore-desktop-1.0.0-arm64.dmg
+  - macOS（Intel，当前 v1.0.0）：https://github.com/giszhc/glyph-core/releases/download/v1.0.0/glyphcore-desktop-1.0.0-x64.dmg
 - 发布流程：
   1. `pnpm dist:win`（Windows）/ `pnpm dist:mac:arm64` + `dist:mac:x64`（macOS）完成打包；
   2. `pnpm publish:application`（`scripts/publish-to-github-release.mjs`）自动：版本号递增（可 `RELEASE_VERSION` 覆盖）→ 更新 package.json 并提交 → 打 tag 推送 → 创建 GitHub Release（含详细日志：git log 区间 + SHA256）并上传安装包；需 `GITHUB_TOKEN` 或 `scripts/.github-token`（gitignored）；
