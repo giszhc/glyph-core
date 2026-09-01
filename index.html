@@ -77,6 +77,7 @@
     .nav-right .btn { font-size: 15px; padding: 11px 20px; }
     .btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px;
       cursor: pointer; border: 1px solid transparent; border-radius: 10px; padding: 10px 18px;
+      font-family: inherit; appearance: none; -webkit-appearance: none; line-height: inherit;
       transition: transform .12s ease, box-shadow .25s, background .25s; }
     .btn:active { transform: translateY(1px); }
     .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 20px rgba(99,102,241,.35); }
@@ -209,6 +210,8 @@
     .download-head { text-align: center; margin-bottom: 28px; }
     .download-head h2 { font-size: 34px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; }
     .download-head p { margin-top: 10px; color: var(--soft); font-size: 15px; }
+    .dl-unavailable { display: none; margin-top: 12px; color: #d9534f; font-size: 14px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
     .dl-banner { max-width: 980px; margin: 0 auto 28px; padding: 18px 24px; border-radius: 16px; text-align: center;
       background: linear-gradient(135deg, rgba(99,102,241,.10), rgba(139,92,246,.10));
       border: 1px solid rgba(99,102,241,.28); box-shadow: 0 8px 24px rgba(99,102,241,.10); }
@@ -358,14 +361,14 @@
               <span class="hero-tag"><span class="dot"></span>零依赖引擎</span>
             </div>
             <div class="hero-actions reveal" style="--d:.28s">
-              <a class="btn btn-primary btn-lg" id="dlWin" href="#download">
+              <button type="button" class="btn btn-primary btn-lg btn-dl" id="dlWin">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
                 下载 Windows 版
-              </a>
-              <a class="btn btn-dark btn-lg" id="dlMac" href="#download">
+              </button>
+              <button type="button" class="btn btn-dark btn-lg btn-dl" id="dlMac">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
                 下载 macOS 版
-              </a>
+              </button>
             </div>
             <div class="hero-os-note reveal" style="--d:.32s">
               Windows 10/11 64 位 · macOS 11+（Intel / Apple Silicon）
@@ -610,10 +613,11 @@
         <div class="download-card reveal">
           <div class="download-head">
             <h2>选择你的平台</h2>
-            <p>当前版本 <b>v1.0.1</b>（Windows），macOS 仍为 v1.0.0，点击下方按钮下载适合你系统的安装包。</p>
+            <p>当前版本 <b data-version>v1.0.1</b>，点击下方按钮下载适合你系统的安装包。</p>
+            <p class="dl-unavailable" id="dlUnavailable">下载地址暂时无法获取，请刷新重试；若持续失败，请联系 glyphcore@163.com。</p>
           </div>
           <div class="dl-banner reveal" style="--d:.08s">
-            <div class="ttl">🎉 字域引擎 v1.0.1 已发布</div>
+            <div class="ttl">🎉 字域引擎 <span data-version>v1.0.1</span> 已发布</div>
             <div class="desc">修复「添加字体」文件选择器在 Windows 上无法直接选择 <b>WOFF / WOFF2</b> 文件的问题，现在 5 种格式均可直接挑选。基于 HarfBuzz WASM 的本地字体子集化工具，支持 <b>TTF/OTF/WOFF/WOFF2/TTC 输入</b>（TTC 集合自动拆包）与 <b>TTF/WOFF/WOFF2 输出</b>，字符集可控、批量处理、历史统计、零依赖引擎。</div>
           </div>
           <div class="download-grid">
@@ -622,32 +626,32 @@
                 <svg viewBox="0 0 448 512" fill="currentColor"><path d="M0 93.7l183.6-25.3v177.4H0V93.7zm0 324.6l183.6 25.3V268.4H0v149.9zm203.8 28L448 480V268.4H203.8v177.4zm0-380.6v180.1H448V32L203.8 65.7z"/></svg>
               </div>
               <div class="plat-name">Windows 安装包</div>
-              <div class="plat-sub">支持 x64 · 中文安装界面 · v1.0.1</div>
+              <div class="plat-sub">支持 x64 · 中文安装界面 · <span data-version>v1.0.1</span></div>
               <div class="plat-btns">
-                <a class="btn btn-primary" href="https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-1.0.1.exe">
+                <button type="button" class="btn btn-primary btn-dl" data-dl="win">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
                   下载 Windows 版
-                </a>
+                </button>
               </div>
-              <div class="plat-meta">v1.0.1 · 零依赖引擎，安装即用，无需额外组件</div>
+              <div class="plat-meta"><span data-version>v1.0.1</span> · 零依赖引擎，安装即用，无需额外组件</div>
             </div>
             <div class="dl-card mac reveal" style="--d:.18s">
               <div class="os-ico">
                 <svg viewBox="0 0 384 512" fill="currentColor"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4.2 202.4 4.2 285c0 26.3 4.8 53.3 14.4 81.2 12.8 38.3 59 126.3 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.5-142.3c27.2-32.6 22.4-61.4 21.8-64.6-25.4-1.2-53.8 16.2-71.4 36.4-16.7 19.2-27.7 43.6-24.8 69.5 27.3 2 55.3-13.3 74.4-41.3z"/></svg>
               </div>
               <div class="plat-name">macOS 安装包</div>
-              <div class="plat-sub">支持 Apple 芯片（M 系列）与 Intel · v1.0.0</div>
+              <div class="plat-sub">支持 Apple 芯片（M 系列）与 Intel · <span data-version>v1.0.1</span></div>
               <div class="plat-btns">
-                <a class="btn btn-dark" href="https://github.com/giszhc/glyph-core/releases/download/v1.0.0/glyphcore-desktop-1.0.0-arm64.dmg">
+                <button type="button" class="btn btn-dark btn-dl" data-dl="mac-arm">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
                   下载 M 芯片版
-                </a>
-                <a class="btn btn-light" href="https://github.com/giszhc/glyph-core/releases/download/v1.0.0/glyphcore-desktop-1.0.0-x64.dmg">
+                </button>
+                <button type="button" class="btn btn-light btn-dl" data-dl="mac-x64">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
                   下载 Intel 版
-                </a>
+                </button>
               </div>
-              <div class="plat-meta">v1.0.0 · 拖入「应用程序」即可完成安装</div>
+              <div class="plat-meta"><span data-version>v1.0.1</span> · 拖入「应用程序」即可完成安装</div>
             </div>
           </div>
         </div>
@@ -704,7 +708,7 @@
             <div class="step reveal" style="--d:.10s">
               <span class="num">2</span>
               <h3>运行安装程序</h3>
-              <p>在下载文件夹中找到 <code>glyphcore-desktop-setup-1.0.1.exe</code>，双击启动安装向导，按提示一路「下一步」即可完成安装。</p>
+              <p>在下载文件夹中找到 <code id="dlWinFileName">glyphcore-desktop-1.0.1.exe</code>，双击启动安装向导，按提示一路「下一步」即可完成安装。</p>
             </div>
             <div class="step reveal" style="--d:.16s">
               <span class="num">3</span>
@@ -738,7 +742,7 @@
         <div class="faq-grid">
           <div class="step reveal" style="--d:.04s">
             <h3>是否完全免费？</h3>
-            <p>字域引擎完全免费，无任何内购、无广告、无追踪。当前为 v1.0.1，后续功能更新同样免费。</p>
+            <p>字域引擎完全免费，无任何内购、无广告、无追踪。当前为 <span data-version>v1.0.1</span>，后续功能更新同样免费。</p>
           </div>
           <div class="step reveal" style="--d:.08s">
             <h3>会覆盖源字体吗？</h3>
@@ -793,36 +797,112 @@
           </div>
         </div>
       </div>
-      <div class="footer-bottom">© 2026 宇境 · 字域引擎 GlyphCore · 当前版本 v1.0.1　|　免费 · 无广告<br>问题反馈：<a href="mailto:glyphcore@163.com">glyphcore@163.com</a>　|　MIT License<br><a href="http://beian.miit.gov.cn/" target="_blank" rel="noopener">陕ICP备2026023134号</a></div>
+      <div class="footer-bottom">© 2026 宇境 · 字域引擎 GlyphCore · 当前版本 <span data-version>v1.0.1</span>　|　免费 · 无广告<br>问题反馈：<a href="mailto:glyphcore@163.com">glyphcore@163.com</a>　|　MIT License<br><a href="http://beian.miit.gov.cn/" target="_blank" rel="noopener">陕ICP备2026023134号</a></div>
     </div>
   </footer>
 
   <script>
-    // OS-based smart download (Hero buttons)
+    // 下载地址统一从 GitHub Releases 最新版动态读取（GitHub API），不写死版本路径；
+    // 资产名匹配规则与桌面端 updateService.ts 一致。所有下载按钮均为 <button>，
+    // 点击时动态创建 <a> 触发下载，悬停不暴露链接地址。发版后官网自动跟随最新版。
     (function () {
-      var ua = navigator.userAgent;
-      var isMac = /Mac/i.test(ua);
-      var isWin = /Win/i.test(ua);
-      var dlWin = document.getElementById('dlWin');
-      var dlMac = document.getElementById('dlMac');
-      var winUrl = 'https://github.com/giszhc/glyph-core/releases/latest/download/glyphcore-desktop-1.0.1.exe';
-      var macArmUrl = 'https://github.com/giszhc/glyph-core/releases/download/v1.0.0/glyphcore-desktop-1.0.0-arm64.dmg';
-      var macX64Url = 'https://github.com/giszhc/glyph-core/releases/download/v1.0.0/glyphcore-desktop-1.0.0-x64.dmg';
-      if (isMac) {
-        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
-          navigator.userAgentData.getHighEntropyValues(['architecture']).then(function (h) {
-            dlMac.href = h.architecture === 'x86' ? macX64Url : macArmUrl;
-          }).catch(function () { dlMac.href = macArmUrl; });
-        } else {
-          dlMac.href = macArmUrl;
-        }
-      } else if (isWin) {
-        dlWin.href = winUrl;
-      } else {
-        // unknown platform: hero buttons fall back to download section
-        dlWin.href = winUrl;
-        dlMac.href = macArmUrl;
+      var RELEASES_API = 'https://api.github.com/repos/giszhc/glyph-core/releases/latest';
+      var DL_KEYS = { win: 'windows', 'mac-arm': 'macosArm64', 'mac-x64': 'macosX64' };
+      var WIN_RE = /^glyphcore-desktop-\d+\.\d+\.\d+\.exe$/;
+      var ARM_RE = /^glyphcore-desktop-arm64-\d+\.\d+\.\d+\.dmg$/;
+      var X64_RE = /^glyphcore-desktop-x64-\d+\.\d+\.\d+\.dmg$/;
+      var state = { urls: null, failed: false, loading: false, winName: null };
+
+      function showNote(msg) {
+        var note = document.getElementById('dlUnavailable');
+        if (note) { note.textContent = msg; note.style.display = 'block'; }
       }
+      function hideNote() {
+        var note = document.getElementById('dlUnavailable');
+        if (note) note.style.display = 'none';
+      }
+      function setVersionText(version) {
+        var v = 'v' + String(version || '').replace(/^v/i, '');
+        if (!v || v === 'v') return;
+        document.querySelectorAll('[data-version]').forEach(function (el) { el.textContent = v; });
+        var winName = document.getElementById('dlWinFileName');
+        if (winName && state.winName) winName.textContent = state.winName;
+      }
+
+      // 拉取 GitHub 最新 Release，按资产名匹配各平台直链
+      function load() {
+        if (state.loading || state.urls || state.failed) return;
+        state.loading = true;
+        fetch(RELEASES_API)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rel) {
+            if (!rel || !Array.isArray(rel.assets)) throw new Error('release 无资产');
+            var assets = rel.assets;
+            var by = function (re) {
+              var a = assets.find(function (x) { return x.name && re.test(x.name); });
+              return a && a.browser_download_url;
+            };
+            var urls = { windows: by(WIN_RE), macosArm64: by(ARM_RE), macosX64: by(X64_RE) };
+            if (!urls.windows && !urls.macosArm64 && !urls.macosX64) throw new Error('release 无可用安装包');
+            state.urls = urls;
+            var winAsset = assets.find(function (x) { return x.name && WIN_RE.test(x.name); });
+            state.winName = (winAsset && winAsset.name) || null;
+            hideNote();
+            document.querySelectorAll('.btn-dl').forEach(function (b) { b.disabled = false; });
+            setVersionText(rel.tag_name);
+          })
+          .catch(function () {
+            state.failed = true;
+            showNote('下载地址暂时无法获取，请刷新重试；若持续失败，请联系 glyphcore@163.com。');
+            document.querySelectorAll('.btn-dl').forEach(function (b) { b.disabled = true; });
+          })
+          .then(function () { state.loading = false; });
+      }
+
+      // macOS 芯片探测：高熵 API 优先，拿不到时默认 arm64
+      function resolveMacUrl(urls) {
+        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+          return navigator.userAgentData.getHighEntropyValues(['architecture']).then(function (h) {
+            return (h.architecture === 'x86' ? urls.macosX64 : urls.macosArm64) || urls.macosArm64 || urls.macosX64;
+          }).catch(function () { return urls.macosArm64 || urls.macosX64; });
+        }
+        return Promise.resolve(urls.macosArm64 || urls.macosX64);
+      }
+
+      // 动态创建 <a> 触发下载（页面不残留任何直链）
+      function triggerDownload(url) {
+        if (!url) { showNote('该平台暂无安装包，可先下载其他平台版本。'); return; }
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = url.split('/').pop();
+        a.rel = 'noopener noreferrer';
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function handleClick(btn) {
+        if (state.failed) return;
+        if (!state.urls) {
+          load();
+          showNote('正在获取下载地址，请稍候…');
+          return;
+        }
+        var key = btn.getAttribute('data-dl');
+        if (key) {
+          triggerDownload(state.urls[DL_KEYS[key]]);
+        } else if (btn.id === 'dlWin') {
+          triggerDownload(state.urls.windows || state.urls.macosArm64 || state.urls.macosX64);
+        } else if (btn.id === 'dlMac') {
+          resolveMacUrl(state.urls).then(triggerDownload);
+        }
+      }
+
+      document.querySelectorAll('.btn-dl').forEach(function (btn) {
+        btn.addEventListener('click', function () { handleClick(btn); });
+      });
+      load(); // 页面加载即预取，版本号文案也随之上新
     })();
 
     // Reveal on scroll
